@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Atalho redondo para uma jornada do banco.
-public struct QuickAction: View {
+public struct BankQuickAction: View {
     let title: String
     let icon: BankIcon
     let isProminent: Bool
@@ -19,7 +19,7 @@ public struct QuickAction: View {
     public var body: some View {
         Button(action: action) {
             VStack(spacing: Spacing.small) {
-                IconView(icon, size: 24, relativeTo: .title3)
+                BankIconView(icon, size: 24, relativeTo: .title3)
                     .foregroundStyle(isProminent ? Color.onBrandPrimary : Color.brandPrimary)
                     .frame(width: diameter, height: diameter)
                     .background(isProminent ? Color.brandPrimary : Color.surface, in: Circle())
@@ -33,8 +33,8 @@ public struct QuickAction: View {
 
 #Preview {
     HStack {
-        QuickAction(title: "Pix", icon: .transfer, isProminent: true) {}
-        QuickAction(title: "Cartões", icon: .card) {}
+        BankQuickAction(title: "Pix", icon: .transfer, isProminent: true) {}
+        BankQuickAction(title: "Cartões", icon: .card) {}
     }
     .padding()
     .background(Color.appBackground)

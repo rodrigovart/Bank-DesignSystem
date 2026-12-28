@@ -3,14 +3,14 @@ import SwiftUI
 /// Bloco de conteúdo com título e uma ação opcionais. Com letras muito grandes, a ação vai para baixo do título.
 ///
 /// Para um conteúdo só, sem título, `surfaceCard()` basta.
-public struct Card<Content: View>: View {
+public struct BankCard<Content: View>: View {
     let title: String
-    let action: CardAction?
+    let action: BankCardAction?
     let content: Content
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    public init(_ title: String, action: CardAction? = nil, @ViewBuilder content: () -> Content) {
+    public init(_ title: String, action: BankCardAction? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
         self.action = action
         self.content = content()
@@ -36,8 +36,8 @@ public struct Card<Content: View>: View {
     }
 }
 
-/// Ação ao lado do título de um `Card`, como "Ver todas".
-public struct CardAction {
+/// Ação ao lado do título de um `BankCard`, como "Ver todas".
+public struct BankCardAction {
     let title: String
     let perform: () -> Void
 
@@ -78,8 +78,8 @@ public extension View {
 
 #Preview {
     VStack(spacing: Spacing.medium) {
-        Card("Últimos itens", action: CardAction("Ver todos") {}) {
-            DetailRow(label: "Nome", value: "Valor")
+        BankCard("Últimos itens", action: BankCardAction("Ver todos") {}) {
+            BankDetailRow(label: "Nome", value: "Valor")
         }
         BankText("Em destaque", .title).gradientCard()
         BankText("Neutro", .title).gradientCard(.neutral)

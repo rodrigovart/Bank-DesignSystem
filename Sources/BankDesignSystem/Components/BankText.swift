@@ -36,7 +36,7 @@ public struct BankText: View {
 }
 
 /// Texto corrido, de uma ou mais frases. Ocupa a largura toda, nunca é cortado e usa a cor de quem está em volta.
-public struct Paragraph: View {
+public struct BankParagraph: View {
     let text: String
 
     @ScaledMetric private var lineSpacing = 4
@@ -58,7 +58,7 @@ public struct Paragraph: View {
     VStack(alignment: .leading, spacing: Spacing.medium) {
         ForEach(TextRole.allCases, id: \.self) { BankText(String(describing: $0), $0) }
         BankText("Com outra cor", .detail, color: .income)
-        Paragraph("Um parágrafo tem mais de uma frase. Ele quebra em quantas linhas precisar.")
+        BankParagraph("Um parágrafo tem mais de uma frase. Ele quebra em quantas linhas precisar.")
             .foregroundStyle(Color.textSecondary)
     }
     .padding()

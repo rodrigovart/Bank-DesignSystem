@@ -90,7 +90,7 @@ public enum BankIcon: CaseIterable, Sendable {
 ///
 /// É imagem, e não a letra da fonte de ícones: como texto, ele aparece para a acessibilidade
 /// do sistema com o nome em inglês, mesmo escondido.
-public struct IconView: View {
+public struct BankIconView: View {
     let icon: BankIcon
     @ScaledMetric private var size: CGFloat
 
@@ -105,16 +105,16 @@ public struct IconView: View {
     }
 }
 
-public extension Label where Title == Text, Icon == IconView {
+public extension Label where Title == Text, Icon == BankIconView {
     /// Com outra fonte no texto, passe o tamanho e o estilo dela: o ícone não segue o `.font` do `Label`.
     @MainActor
     init(_ title: String, icon: BankIcon, size: CGFloat = 20, relativeTo textStyle: Font.TextStyle = .body) {
-        self.init { Text(title) } icon: { IconView(icon, size: size, relativeTo: textStyle) }
+        self.init { Text(title) } icon: { BankIconView(icon, size: size, relativeTo: textStyle) }
     }
 }
 
 public extension Image {
-    /// Para onde o sistema só aceita `Image`, como a barra de abas. No resto, prefira `IconView`,
+    /// Para onde o sistema só aceita `Image`, como a barra de abas. No resto, prefira `BankIconView`,
     /// que acompanha o tamanho da letra.
     init(icon: BankIcon) {
         self = icon.image(size: 24)
@@ -123,7 +123,7 @@ public extension Image {
 
 #Preview {
     LazyVGrid(columns: [GridItem(.adaptive(minimum: 64))], spacing: Spacing.medium) {
-        ForEach(BankIcon.allCases, id: \.self) { IconView($0, size: 32) }
+        ForEach(BankIcon.allCases, id: \.self) { BankIconView($0, size: 32) }
     }
     .padding()
 }

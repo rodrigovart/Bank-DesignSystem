@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Rótulo de um botão ou link que só tem o ícone: dá a área de toque e o nome para o VoiceOver.
-public struct TappableIcon: View {
+public struct BankTappableIcon: View {
     let title: String
     let icon: BankIcon
 
@@ -12,7 +12,7 @@ public struct TappableIcon: View {
     }
 
     public var body: some View {
-        IconView(icon, size: 24, relativeTo: .title3)
+        BankIconView(icon, size: 24, relativeTo: .title3)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
             .accessibilityElement()
@@ -21,5 +21,5 @@ public struct TappableIcon: View {
 }
 
 #Preview {
-    Button {} label: { TappableIcon("Ajustes", icon: .settings) }
+    Button {} label: { BankTappableIcon("Ajustes", icon: .settings) }
 }

@@ -8,7 +8,7 @@ final class BankIconTests: XCTestCase {
     func testEveryIconHasItsOwnDrawing() throws {
         var drawings: [Data: BankIcon] = [:]
         for icon in BankIcon.allCases {
-            let data = try XCTUnwrap(ImageRenderer(content: IconView(icon, size: 40)).uiImage?.pngData(), "\(icon)")
+            let data = try XCTUnwrap(ImageRenderer(content: BankIconView(icon, size: 40)).uiImage?.pngData(), "\(icon)")
             if let other = drawings.updateValue(icon, forKey: data) {
                 XCTFail("\(icon) e \(other) têm o mesmo desenho")
             }
@@ -17,7 +17,7 @@ final class BankIconTests: XCTestCase {
 
     func testIconGrowsWithTheText() throws {
         func width(_ size: DynamicTypeSize) throws -> CGFloat {
-            let icon = IconView(.home, size: 20).environment(\.dynamicTypeSize, size)
+            let icon = BankIconView(.home, size: 20).environment(\.dynamicTypeSize, size)
             return try XCTUnwrap(ImageRenderer(content: icon).uiImage).size.width
         }
         XCTAssertEqual(try width(.large), 20, accuracy: 0.5)

@@ -4,7 +4,7 @@ import SwiftUI
 ///
 /// O VoiceOver lê tudo junto. Para outra leitura, aplique `accessibilityElement(children: .ignore)`
 /// e um `accessibilityLabel` por fora.
-public struct ListRow: View {
+public struct BankListRow: View {
     let title: String
     let subtitle: String?
     let icon: BankIcon
@@ -33,7 +33,7 @@ public struct ListRow: View {
             : AnyLayout(HStackLayout(spacing: Spacing.small))
 
         HStack(spacing: Spacing.medium) {
-            IconBadge(icon)
+            BankIconBadge(icon)
                 // Com letra grande, a largura faz mais falta ao texto do que ao ícone.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             texts {
@@ -55,8 +55,8 @@ public struct ListRow: View {
     }
 }
 
-/// Ícone dentro de um círculo suave, para reconhecer uma linha de longe. É decorativo, como o `IconView`.
-public struct IconBadge: View {
+/// Ícone dentro de um círculo suave, para reconhecer uma linha de longe. É decorativo, como o `BankIconView`.
+public struct BankIconBadge: View {
     let icon: BankIcon
 
     @ScaledMetric(relativeTo: .subheadline) private var diameter = 40
@@ -66,7 +66,7 @@ public struct IconBadge: View {
     }
 
     public var body: some View {
-        IconView(icon, size: 20, relativeTo: .subheadline)
+        BankIconView(icon, size: 20, relativeTo: .subheadline)
             .foregroundStyle(Color.brandPrimary)
             .frame(width: diameter, height: diameter)
             .background(Color.brandTint, in: Circle())
@@ -74,7 +74,7 @@ public struct IconBadge: View {
 }
 
 /// Selo curto de estado sobre uma imagem ou um card, como "Bloqueado". É legível sobre qualquer fundo.
-public struct StatusTag: View {
+public struct BankStatusTag: View {
     let title: String
     let icon: BankIcon
 
@@ -114,10 +114,10 @@ public extension View {
 
 #Preview {
     VStack(spacing: Spacing.medium) {
-        ListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
-        ListRow("Salário", icon: .salary, value: "+ R$ 5.000,00", valueColor: .income)
-        ListRow("Carregando", subtitle: "Exemplo", icon: .tag, value: "R$ 0,00").skeleton()
-        StatusTag("Bloqueado", icon: .locked)
+        BankListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
+        BankListRow("Salário", icon: .salary, value: "+ R$ 5.000,00", valueColor: .income)
+        BankListRow("Carregando", subtitle: "Exemplo", icon: .tag, value: "R$ 0,00").skeleton()
+        BankStatusTag("Bloqueado", icon: .locked)
     }
     .padding()
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Falha ao carregar, sempre com uma forma de tentar de novo.
-public struct ErrorStateView: View {
+public struct BankErrorState: View {
     let message: String
     let retry: () async -> Void
 
@@ -17,7 +17,7 @@ public struct ErrorStateView: View {
             Label {
                 Text("Algo deu errado")
             } icon: {
-                IconView(.offline, size: 48, relativeTo: .largeTitle)
+                BankIconView(.offline, size: 48, relativeTo: .largeTitle)
             }
         } description: {
             // O cinza do sistema tem pouco contraste neste fundo.
@@ -42,5 +42,5 @@ public struct ErrorStateView: View {
 }
 
 #Preview {
-    ErrorStateView(message: "Não foi possível carregar seus dados.") {}
+    BankErrorState(message: "Não foi possível carregar seus dados.") {}
 }

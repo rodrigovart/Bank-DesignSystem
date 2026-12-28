@@ -27,7 +27,7 @@ public enum Outcome: Hashable, Sendable {
 }
 
 /// Aviso passageiro sobre uma ação que acabou de terminar. Mostre com `notice(_:)`.
-public struct Notice: Identifiable, Equatable, Sendable {
+public struct BankNotice: Identifiable, Equatable, Sendable {
     /// Dois avisos iguais em sequência são dois avisos: o segundo recomeça a contagem.
     public let id = UUID()
     public let outcome: Outcome
@@ -47,13 +47,13 @@ public struct Notice: Identifiable, Equatable, Sendable {
 public extension View {
     /// Mostra o aviso embaixo da tela. O de sucesso some sozinho, menos com o VoiceOver ligado.
     /// O de erro espera o toque, porque a pessoa pode não ter visto que a ação falhou.
-    func notice(_ notice: Binding<Notice?>) -> some View {
+    func notice(_ notice: Binding<BankNotice?>) -> some View {
         modifier(NoticeModifier(notice: notice))
     }
 }
 
 private struct NoticeModifier: ViewModifier {
-    @Binding var notice: Notice?
+    @Binding var notice: BankNotice?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
@@ -82,13 +82,13 @@ private struct NoticeModifier: ViewModifier {
 }
 
 private struct NoticeView: View {
-    let notice: Notice
+    let notice: BankNotice
     let dismiss: () -> Void
 
     var body: some View {
         Button(action: dismiss) {
             HStack(spacing: Spacing.small) {
-                IconView(notice.outcome.icon, size: 24)
+                BankIconView(notice.outcome.icon, size: 24)
                     .foregroundStyle(notice.outcome.color)
                 BankText(notice.message, .label)
                     .multilineTextAlignment(.leading)
@@ -104,7 +104,7 @@ private struct NoticeView: View {
 
 /// Marca grande de resultado, para o topo de um comprovante ou de uma tela final.
 /// É decorativa: ponha ao lado um texto com o resultado, que é o que o VoiceOver lê.
-public struct OutcomeMark: View {
+public struct BankOutcomeMark: View {
     let outcome: Outcome
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -115,7 +115,7 @@ public struct OutcomeMark: View {
     }
 
     public var body: some View {
-        IconView(outcome.icon, size: 64, relativeTo: .largeTitle)
+        BankIconView(outcome.icon, size: 64, relativeTo: .largeTitle)
             .foregroundStyle(outcome.color)
             // A primeira fase é o tamanho final, usado também quando a tela vira imagem.
             .phaseAnimator([1, reduceMotion ? 1 : 0.4], trigger: hasAppeared) { mark, scale in
@@ -128,11 +128,11 @@ public struct OutcomeMark: View {
 }
 
 #Preview {
-    @Previewable @State var notice: Notice? = Notice(.failure, "Não foi possível bloquear o cartão.")
+    @Previewable @State var notice: BankNotice? = BankNotice(.failure, "Não foi possível bloquear o cartão.")
 
     VStack(spacing: Spacing.large) {
-        OutcomeMark(.success)
-        Button("Deu certo") { notice = Notice(.success, "Cartão bloqueado") }
+        BankOutcomeMark(.success)
+        Button("Deu certo") { notice = BankNotice(.success, "Cartão bloqueado") }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .notice($notice)

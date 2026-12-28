@@ -3,12 +3,12 @@ import XCTest
 @testable import BankDesignSystem
 
 @MainActor
-final class ListRowTests: XCTestCase {
+final class BankListRowTests: XCTestCase {
     /// O valor encolhe sem mudar de proporção. Cortado com "…", ele fica mais curto para a mesma altura.
     /// Na tela mais estreita, de 320 pt, um card deixa 256 pt para a linha.
     func testValueIsNotCutWithTheLargestText() throws {
         let value = "+ R$ 1.234.567,89"
-        let row = ListRow("Salário", icon: .salary, value: value, valueColor: .red).frame(width: 256)
+        let row = BankListRow("Salário", icon: .salary, value: value, valueColor: .red).frame(width: 256)
         let whole = Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.red).fixedSize()
         XCTAssertEqual(try redProportion(row), try redProportion(whole), accuracy: 0.5)
     }

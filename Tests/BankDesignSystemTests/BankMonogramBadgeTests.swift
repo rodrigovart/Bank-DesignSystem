@@ -3,7 +3,7 @@ import XCTest
 @testable import BankDesignSystem
 
 @MainActor
-final class MonogramBadgeTests: XCTestCase {
+final class BankMonogramBadgeTests: XCTestCase {
     /// A cor de fundo vem de fora: as letras precisam ser legíveis sobre qualquer uma.
     func testLettersAreReadableOnAnyColor() {
         let levels = stride(from: 0.0, through: 1.0, by: 0.1)
@@ -11,7 +11,7 @@ final class MonogramBadgeTests: XCTestCase {
             for green in levels {
                 for blue in levels {
                     let background = Color(red: red, green: green, blue: blue).resolve(in: EnvironmentValues())
-                    let ink = MonogramBadge.ink(on: background).resolve(in: EnvironmentValues())
+                    let ink = BankMonogramBadge.ink(on: background).resolve(in: EnvironmentValues())
                     let ratio = contrast(luminance(ink), luminance(background))
                     XCTAssertGreaterThanOrEqual(ratio, 4.5, "\(background)")
                 }
@@ -20,22 +20,22 @@ final class MonogramBadgeTests: XCTestCase {
     }
 
     func testLettersFollowTheBackground() {
-        XCTAssertEqual(MonogramBadge.ink(on: Color.black.resolve(in: EnvironmentValues())), .white)
-        XCTAssertEqual(MonogramBadge.ink(on: Color.white.resolve(in: EnvironmentValues())), .black)
+        XCTAssertEqual(BankMonogramBadge.ink(on: Color.black.resolve(in: EnvironmentValues())), .white)
+        XCTAssertEqual(BankMonogramBadge.ink(on: Color.white.resolve(in: EnvironmentValues())), .black)
     }
 
     /// Os dois ficam em listas lado a lado.
     func testHasTheSameSizeAsTheIconBadge() throws {
         for size in [DynamicTypeSize.large, .accessibility5] {
-            let monogram = try renderedSize(MonogramBadge("Nu", color: .purple), size)
-            XCTAssertEqual(monogram, try renderedSize(IconBadge(.tag), size), "\(size)")
+            let monogram = try renderedSize(BankMonogramBadge("Nu", color: .purple), size)
+            XCTAssertEqual(monogram, try renderedSize(BankIconBadge(.tag), size), "\(size)")
         }
     }
 
     func testLongTextDoesNotStretchTheCircle() throws {
         XCTAssertEqual(
-            try renderedSize(MonogramBadge("Banco comprido", color: .purple), .large),
-            try renderedSize(MonogramBadge("Nu", color: .purple), .large)
+            try renderedSize(BankMonogramBadge("Banco comprido", color: .purple), .large),
+            try renderedSize(BankMonogramBadge("Nu", color: .purple), .large)
         )
     }
 
