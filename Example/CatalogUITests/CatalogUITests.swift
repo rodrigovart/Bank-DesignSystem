@@ -37,13 +37,15 @@ final class CatalogUITests: UITestCase {
             app.buttons[button].tap()
         }
         XCTAssertTrue(app.staticTexts["Toques: 6"].waitForExistence(timeout: 5))
-        for button in ["Enviando", "Desativado", "Secundário desativado"] {
+        for button in ["Enviando", "Desativado", "Compartilhando", "Secundário desativado", "Texto desativado"] {
             XCTAssertFalse(app.buttons[button].isEnabled, button)
         }
         app.buttons["Ação fixa"].tap()
         XCTAssertTrue(app.buttons["O aviso fica acima da ação fixa"].waitForExistence(timeout: 5))
         capture("aviso-acima-da-acao-fixa")
-        XCTAssertEqual(app.buttons["Enviando"].value as? String, "Carregando")
+        for button in ["Enviando", "Compartilhando"] {
+            XCTAssertEqual(app.buttons[button].value as? String, "Carregando", button)
+        }
     }
 
     func testCardAction() {
@@ -65,12 +67,21 @@ final class CatalogUITests: UITestCase {
         capture("campo-com-foco")
     }
 
-    func testSkeletonIsHiddenFromVoiceOver() {
+    func testSkeletonOnlySaysThatItIsLoading() {
         openPage("Listas")
         let row = NSPredicate(format: "label CONTAINS %@", "Mercado")
         XCTAssertTrue(app.descendants(matching: .any).matching(row).firstMatch.waitForExistence(timeout: 5))
         let fake = NSPredicate(format: "label CONTAINS %@", "Texto de mentira")
         XCTAssertEqual(app.descendants(matching: .any).matching(fake).count, 0)
+        XCTAssertTrue(app.descendants(matching: .any)["Carregando"].exists)
+    }
+
+    func testScreenCanFocusTheField() {
+        openPage("Campos")
+        app.buttons["Preencher o nome"].tap()
+        // Sem o foco, `typeText` falha.
+        app.textFields["Nome"].typeText("Ana")
+        XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
     }
 
     func testSuccessNoticeGoesAwayAndErrorWaits() {

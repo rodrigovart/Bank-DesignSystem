@@ -14,6 +14,9 @@ public enum TextRole: CaseIterable, Sendable {
     /// Nota no fim de um bloco.
     case caption
 
+    /// O quanto `amount` pode encolher. Menos que isto cortaria um valor de bilhões com a maior letra do sistema.
+    static let minimumAmountScale = 0.4
+
     var font: Font {
         switch self {
         case .amount: .largeTitle.bold()
@@ -33,7 +36,7 @@ public extension View {
     func textRole(_ role: TextRole) -> some View {
         switch role {
         case .amount:
-            font(role.font).lineLimit(1).minimumScaleFactor(0.6)
+            font(role.font).lineLimit(1).minimumScaleFactor(TextRole.minimumAmountScale)
         case .title, .heading:
             font(role.font).accessibilityAddTraits(.isHeader)
         case .body:

@@ -11,6 +11,13 @@ final class TextRoleTests: XCTestCase {
         XCTAssertLessThanOrEqual(long.width, 200)
     }
 
+    /// Um valor cortado, como "R$ 1.234.5…", engana. Na tela mais estreita, de 320 pt, um card deixa 256 pt.
+    func testAmountIsNotCutWithTheLargestText() throws {
+        let amount = Text("R$ 1.234.567.890,12").textRole(.amount).environment(\.dynamicTypeSize, .accessibility5)
+        let fullWidth = try XCTUnwrap(ImageRenderer(content: amount.fixedSize()).uiImage).size.width
+        XCTAssertLessThanOrEqual(fullWidth * TextRole.minimumAmountScale, 256, "Largura inteira: \(fullWidth)")
+    }
+
     func testParagraphIsNeverCut() throws {
         let text = String(repeating: "Uma frase comprida. ", count: 10)
         XCTAssertGreaterThan(try size(Paragraph(text), width: 200, height: 40).height, 40)
