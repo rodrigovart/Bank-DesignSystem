@@ -9,7 +9,7 @@ public struct InlineError: View {
     }
 
     public var body: some View {
-        Label(message, icon: .error)
+        Label(message, icon: .error, size: 18, relativeTo: .subheadline)
             .font(.subheadline)
             .foregroundStyle(Color.danger)
             .frame(maxWidth: .infinity, alignment: .leading)
