@@ -27,6 +27,11 @@ public extension View {
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }
 
+    /// Sombra do que flutua sobre a tela, como um aviso.
+    func floatingShadow() -> some View {
+        shadow(color: .black.opacity(0.2), radius: 12, y: 4)
+    }
+
     /// Fundo padrão das telas, inclusive das que usam `List` ou `Form`.
     func appBackground() -> some View {
         scrollContentBackground(.hidden)

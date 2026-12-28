@@ -1,6 +1,17 @@
 # BankDesignSystem
 
-Cores, espaçamentos e componentes SwiftUI do Bank, para iOS 17+. O pacote não conhece o app: os componentes recebem dados prontos.
+Cores, espaçamentos e componentes SwiftUI do [Bank](https://github.com/rodrigovart/Bank), para iOS 17+. O pacote não conhece o app: os componentes recebem dados prontos.
+
+## Como usar
+
+No Xcode, em *File > Add Package Dependencies*, use `https://github.com/rodrigovart/Bank-DesignSystem`. No XcodeGen:
+
+```yaml
+packages:
+  BankDesignSystem:
+    url: https://github.com/rodrigovart/Bank-DesignSystem
+    from: 0.1.0
+```
 
 ```swift
 import BankDesignSystem
@@ -10,12 +21,17 @@ Text("Saldo")
     .surfaceCard()
 ```
 
+## O que tem
+
 | Grupo | O que tem |
 |---|---|
 | Cores | `brandPrimary`, `surface`, `textSecondary`, `income`, `danger` e outras, com versão clara e escura |
 | Paletas | `ThemePalette`: verde, azul, roxo e laranja |
+| Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `IconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
-| Componentes | `PrimaryButtonStyle`, `QuickAction`, `DetailRow`, `InlineError`, `ErrorStateView` |
+| Componentes | `PrimaryButtonStyle`, `QuickAction`, `DetailRow`, `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
+
+## Paletas
 
 Para trocar a cor do app inteiro, aplique a paleta na raiz:
 
@@ -28,3 +44,52 @@ RootView()
 Uma paleta nova entra como `case` em `ThemePalette`, e o compilador aponta cada cor que falta.
 
 `ColorContrastTests` garante contraste de pelo menos 4,5:1 em todas as paletas, nos dois modos. Cor nova usada em texto entra nesse teste.
+
+## Ícones
+
+```swift
+Label("Compartilhar", icon: .share)
+IconView(.success, size: 48)
+```
+
+O nome diz o significado, e não o desenho. Ícone novo entra como `case` em `BankIcon`, o único lugar que conhece a biblioteca [Google-Material-Design-Icons-Swift](https://github.com/Vaberer/Google-Material-Design-Icons-Swift) (MIT; os desenhos são do Google, com licença Apache 2.0). Ela soma cerca de 3 MB ao app.
+
+## Avisos
+
+```swift
+@State private var notice: Notice?
+
+CardsView()
+    .notice($notice)
+
+notice = Notice(.success, "Cartão bloqueado")
+```
+
+O aviso de sucesso some sozinho. O de erro espera o toque. Os dois vibram e são lidos pelo VoiceOver.
+
+## Catálogo
+
+`Example/` tem um app que mostra todos os componentes, com troca de paleta e de modo. Precisa de Xcode 16+ e XcodeGen (`brew install xcodegen`):
+
+```bash
+cd Example
+xcodegen
+```
+
+O comando gera o `Example.xcodeproj` e já o abre no Xcode. O scheme **Catalog** roda o app com `Cmd + R` e todos os testes com `Cmd + U`.
+
+## Fluxo de branches
+
+`master` guarda o que foi publicado e só recebe `release/*` e `hotfix/*`. O desenvolvimento acontece em `develop`, a partir de branches `feature/*` e `bugfix/*`.
+
+O título do PR começa com o tipo da branch, como em `feature: Adiciona o loader`, e a descrição segue o [modelo](.github/pull_request_template.md). Quando algo foge disso, o PR recebe um aviso, mas o merge continua liberado.
+
+Toda entrada na `master` ganha uma tag, que é a versão que os apps usam. Ela vem do arquivo `VERSION` ou, se ele não subiu, aumenta o último número da tag anterior.
+
+Cada PR passa por uma revisão automática, que segue as regras do [AGENTS.md](AGENTS.md). Melhorias que merecem um PR próprio viram [issues com a label `code-review`](https://github.com/rodrigovart/Bank-DesignSystem/issues?q=is%3Aissue+label%3Acode-review).
+
+O build e os testes unitários rodam quando o PR mexe no pacote ou no catálogo.
+
+Quando o PR abre, o QA roda os testes de interface do catálogo e comenta o resultado com capturas de tela. Um agente explica as falhas, explora no simulador o que o PR mudou e mostra os problemas que encontrou, com os passos e a imagem. Ele informa, mas não trava o merge, e um push novo não o repete: ponha a label `qa` antes de mesclar se algo mudou depois do comentário. A label só tem efeito em PR que muda o pacote, o catálogo ou o próprio QA. As imagens ficam na branch `qa-capturas`, que é automática.
+
+Uma auditoria de segurança analisa o pacote inteiro toda segunda-feira pelo OWASP Mobile Top 10, com o código-fonte e o CodeQL. Os achados conferidos viram [issues com a label `security`](https://github.com/rodrigovart/Bank-DesignSystem/issues?q=is%3Aissue+label%3Asecurity). Para auditar um PR, ponha a label `auditoria`. O ataque ao app compilado e rodando acontece no [Bank](https://github.com/rodrigovart/Bank), que usa estes componentes com dados e login.

@@ -1,0 +1,42 @@
+name: Example
+options:
+  bundleIdPrefix: com.rodrigovart
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  developmentLanguage: pt-BR
+  # Abre o Xcode depois de gerar. No CI não há quem o use.
+  postGenCommand: '[ -n "$CI" ] || open Example.xcodeproj'
+packages:
+  BankDesignSystem:
+    path: ..
+targets:
+  Catalog:
+    type: application
+    platform: iOS
+    sources: [Catalog]
+    dependencies:
+      - package: BankDesignSystem
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rodrigovart.BankDesignSystem.Catalog
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Catálogo
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    scheme:
+      testTargets:
+        - package: BankDesignSystem/BankDesignSystemTests
+        - CatalogUITests
+  CatalogUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [CatalogUITests]
+    dependencies:
+      - target: Catalog
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rodrigovart.BankDesignSystem.CatalogUITests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
