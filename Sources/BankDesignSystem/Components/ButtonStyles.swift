@@ -97,6 +97,8 @@ public extension View {
         return safeAreaInset(edge: .bottom) {
             actions
                 .frame(maxWidth: .infinity)
+                // Sem limite, a barra cobriria metade da tela na letra máxima. O conteúdo continua crescendo.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(Spacing.medium)
                 .background(Color.appBackground)
         }
