@@ -31,7 +31,7 @@ Text("Saldo")
 | Paletas | `ThemePalette`: verde, azul, roxo e laranja |
 | Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `IconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
-| Textos | `textRole(_:)`, com seis papéis, `Paragraph` e `HighlightedValue` |
+| Textos | `BankText`, com nove papéis, `Paragraph` e `HighlightedValue` |
 | Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `QuickAction`, `TappableIcon` e `bottomBar` |
 | Cards | `Card`, `surfaceCard()` e `gradientCard(_:)` |
 | Campos | `InputField` |
@@ -64,7 +64,8 @@ O nome diz o significado, e não o desenho. Ícone novo entra como `case` em `Ba
 ## Textos
 
 ```swift
-Text("Qual é o valor?").textRole(.title)
+BankText("Qual é o valor?", .title)
+BankText("+ R$ 5.000,00", .value, color: .income)
 Paragraph("Digite um CPF, celular, e-mail ou chave aleatória.")
 ```
 
@@ -73,9 +74,14 @@ Paragraph("Digite um CPF, celular, e-mail ou chave aleatória.")
 | `amount` | Valor em destaque. Fica em uma linha e encolhe para caber |
 | `title` | Pergunta ou nome no topo da tela |
 | `heading` | Nome de seção ou de card |
-| `body` | Texto comum |
+| `body` | Texto comum. É o padrão |
+| `label` | Nome de um item, como o título de uma linha |
+| `value` | Valor de uma linha. Não quebra e encolhe para caber |
 | `detail` | Apoio, como o nome acima de um valor |
 | `caption` | Nota no fim de um bloco |
+| `note` | Texto curto junto de um desenho, como o nome de um atalho |
+
+Sem `color`, `detail` e `caption` são `textSecondary`, e os outros usam a cor de quem está em volta. Para trocar a cor, prefira `color`: um `foregroundStyle` por fora não muda `detail` e `caption`.
 
 `title` e `heading` já são títulos para o VoiceOver.
 

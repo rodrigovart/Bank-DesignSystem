@@ -90,9 +90,7 @@ private struct NoticeView: View {
             HStack(spacing: Spacing.small) {
                 IconView(notice.outcome.icon, size: 24)
                     .foregroundStyle(notice.outcome.color)
-                Text(notice.message)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.primary)
+                BankText(notice.message, .label)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

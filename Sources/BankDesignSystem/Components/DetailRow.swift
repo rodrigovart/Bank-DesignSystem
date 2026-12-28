@@ -21,14 +21,11 @@ public struct DetailRow: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.medium))
 
         layout {
-            Text(label)
-                .foregroundStyle(Color.textSecondary)
-            Text(value)
-                .foregroundStyle(valueColor)
+            BankText(label, .detail)
+            BankText(value, .detail, color: valueColor)
                 .multilineTextAlignment(isStacked ? .leading : .trailing)
                 .frame(maxWidth: .infinity, alignment: isStacked ? .leading : .trailing)
         }
-        .font(.subheadline)
         .accessibilityElement(children: .combine)
     }
 }

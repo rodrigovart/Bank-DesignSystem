@@ -13,8 +13,8 @@ public struct HighlightedValue: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
-            Text(label).textRole(.detail)
-            Text(value).textRole(.amount)
+            BankText(label, .detail)
+            BankText(value, .amount)
         }
         .accessibilityElement(children: .combine)
     }
