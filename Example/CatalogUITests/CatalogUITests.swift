@@ -1,7 +1,7 @@
 import XCTest
 
 final class CatalogUITests: UITestCase {
-    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Listas", "Conteúdo", "Avisos", "Erros"]
+    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Listas", "Gráficos", "Conteúdo", "Avisos", "Erros"]
 
     func testEveryPageInLightAndDark() {
         capturePages(suffix: "claro")
@@ -54,6 +54,24 @@ final class CatalogUITests: UITestCase {
         openPage("Cards")
         app.buttons["Ver todas"].tap()
         XCTAssertTrue(app.staticTexts["Toques: 1"].waitForExistence(timeout: 5))
+    }
+
+    /// O que está oculto na tela também está para o VoiceOver.
+    func testHidingTheBalanceAlsoHidesItFromVoiceOver() {
+        openPage("Cards")
+        XCTAssertTrue(app.staticTexts["R$ 1.234,56"].waitForExistence(timeout: 5))
+        app.buttons["Ocultar valores"].tap()
+        XCTAssertTrue(app.staticTexts["Valor oculto"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["R$ 1.234,56"].exists)
+        capture("saldo-oculto")
+        app.buttons["Mostrar valores"].tap()
+        XCTAssertTrue(app.staticTexts["R$ 1.234,56"].waitForExistence(timeout: 5))
+    }
+
+    func testVoiceOverSaysThatTheChartValuesAreHidden() {
+        openPage("Gráficos")
+        let hidden = NSPredicate(format: "label == %@", "Mercado, Valor oculto")
+        XCTAssertTrue(app.descendants(matching: .any).matching(hidden).firstMatch.waitForExistence(timeout: 5))
     }
 
     func testFieldShowsTheErrorUntilItIsFixed() {

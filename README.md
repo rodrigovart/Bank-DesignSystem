@@ -33,7 +33,8 @@ Text("Saldo")
 | Medidas | `Spacing` e `Radius` |
 | Textos | `BankText`, com nove papéis, `BankParagraph` e `BankHighlightedValue` |
 | Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `BankQuickAction`, `BankTappableIcon` e `bottomBar` |
-| Cards | `BankCard`, `surfaceCard()` e `gradientCard(_:)` |
+| Cards | `BankCard`, `BankBalanceCard`, `BankPaymentCard`, `BankVisibilityToggle`, `surfaceCard()` e `gradientCard(_:)` |
+| Gráficos | `BankBarChart` e `BankProgressBar` |
 | Campos | `BankInputField` |
 | Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankStatusTag` e `skeleton()` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
@@ -117,7 +118,31 @@ BankInputField("E-mail", text: $email, error: emailError)
 
 No `BankInputField`, o nome fica dentro do campo e sobe quando a pessoa digita. O VoiceOver lê o nome nos dois casos.
 
-`BankCard` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela, como o saldo.
+`BankCard` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela. Para o saldo, `BankBalanceCard` já vem com o botão de ocultar:
+
+```swift
+BankBalanceCard(
+    "Saldo em conta",
+    value: isHidden ? "R$ ••••" : "R$ 1.234,56",
+    spokenValue: isHidden ? "Valor oculto" : nil,
+    isHidden: $isHidden
+)
+BankPaymentCard(brand: "Bank", kind: "Físico", lastDigits: "1234", holderName: "Ana Souza")
+```
+
+Quem usa guarda a escolha e troca o texto. O `BankPaymentCard` só mostra os quatro últimos números.
+
+## Gráficos
+
+```swift
+BankBarChart([
+    BankBarChartItem("Mercado", icon: .groceries, amount: 820, value: "R$ 820,00"),
+    BankBarChartItem("Transporte", icon: .transport, amount: 310, value: "R$ 310,00")
+])
+BankProgressBar("Limite usado", fraction: 0.4)
+```
+
+Com os valores ocultos, passe `showsBars: false`: o tamanho das barras mostraria a proporção.
 
 ## Listas
 

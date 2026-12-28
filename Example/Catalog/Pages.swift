@@ -108,8 +108,21 @@ struct ButtonsPage: View {
 
 struct CardsPage: View {
     @State private var taps = 0
+    @State private var isHidden = false
 
     var body: some View {
+        BankBalanceCard(
+            "Saldo de exemplo",
+            value: isHidden ? "R$ ••••" : "R$ 1.234,56",
+            spokenValue: isHidden ? "Valor oculto" : nil,
+            note: "Apoio embaixo do valor",
+            isHidden: $isHidden
+        )
+        BankPaymentCard(brand: "Bank", kind: "Físico", lastDigits: "1234", holderName: "Ana Souza")
+        BankPaymentCard(
+            brand: "Bank", kind: "Virtual", lastDigits: "5678", holderName: "Ana Souza",
+            gradient: .neutral, isBlocked: true
+        )
         BankCard("Com título") {
             BankDetailRow(label: "Nome", value: "Valor")
         }
@@ -187,6 +200,30 @@ struct ContentPage: View {
         .surfaceCard()
         Text("Título de seção").sectionCaption()
         BankEmptyState("Nada por aqui", message: "O que você criar vai aparecer nesta tela.")
+    }
+}
+
+struct ChartsPage: View {
+    private let items = [
+        BankBarChartItem("Mercado", icon: .groceries, amount: 820, value: "R$ 820,00"),
+        BankBarChartItem("Transporte", icon: .transport, amount: 310, value: "R$ 310,00"),
+        BankBarChartItem("Lazer", icon: .entertainment, amount: 95, value: "R$ 95,00")
+    ]
+
+    var body: some View {
+        BankBarChart(items).surfaceCard()
+        BankCard("Com os valores ocultos") {
+            BankBarChart(
+                items.map {
+                    BankBarChartItem($0.id, icon: .tag, amount: 0, value: "R$ ••••", spokenValue: "Valor oculto")
+                },
+                showsBars: false
+            )
+        }
+        BankCard("Progresso") {
+            BankProgressBar("Limite usado", fraction: 0.4)
+            BankProgressBar("Orçamento estourado", fraction: 1, color: .danger)
+        }
     }
 }
 
