@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Resultado de uma ação: deu certo ou não.
-public enum Outcome: Hashable, Sendable {
+public enum BankOutcome: Hashable, Sendable {
     case success, failure
 
     var icon: BankIcon {

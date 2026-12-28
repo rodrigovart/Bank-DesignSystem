@@ -29,8 +29,8 @@ public struct BankSegmentedPicker<Value: Hashable>: View {
 
     public var body: some View {
         ViewThatFits(in: .horizontal) {
-            EqualWidthRow(spacing: Spacing.xSmall) { segments }
-            VStack(spacing: Spacing.xSmall) { segments }
+            EqualWidthRow(spacing: Spacing.xSmall) { segments(isStacked: false) }
+            VStack(spacing: Spacing.xSmall) { segments(isStacked: true) }
         }
         .padding(Spacing.xSmall)
         .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -39,10 +39,10 @@ public struct BankSegmentedPicker<Value: Hashable>: View {
         .accessibilityLabel(title)
     }
 
-    private var segments: some View {
+    private func segments(isStacked: Bool) -> some View {
         ForEach(options) { option in
             Button(option.title) { selection = option.value }
-                .buttonStyle(SegmentStyle(isSelected: option.value == selection))
+                .buttonStyle(SegmentStyle(isSelected: option.value == selection, isStacked: isStacked))
                 .accessibilityAddTraits(option.value == selection ? .isSelected : [])
         }
     }
@@ -74,6 +74,7 @@ private struct EqualWidthRow: Layout {
 
 private struct SegmentStyle: ButtonStyle {
     let isSelected: Bool
+    let isStacked: Bool
 
     func makeBody(configuration: Configuration) -> some View {
         // O raio de dentro acompanha a curva de fora.
@@ -81,8 +82,10 @@ private struct SegmentStyle: ButtonStyle {
         configuration.label
             .font(TextRole.label.font)
             .foregroundStyle(isSelected ? Color.onBrandPrimary : Color.textSecondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            // Empilhada, a opção tem a largura toda e pode quebrar em linhas em vez de ser cortada.
+            .lineLimit(isStacked ? nil : 1)
+            .minimumScaleFactor(isStacked ? 1 : 0.7)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, Spacing.small)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(isSelected ? Color.brandPrimary : .clear, in: shape)

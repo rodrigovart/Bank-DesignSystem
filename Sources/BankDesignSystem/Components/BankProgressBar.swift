@@ -29,9 +29,12 @@ public struct BankProgressBar: View {
             }
             .clipShape(Capsule())
             .frame(height: height)
-            .accessibilityElement()
-            .accessibilityLabel(title)
-            .accessibilityValue(spokenValue)
+            // Para o sistema, é um indicador de progresso, e não um desenho pequeno demais para o toque.
+            .accessibilityRepresentation {
+                ProgressView(value: fraction)
+                    .accessibilityLabel(title)
+                    .accessibilityValue(spokenValue)
+            }
     }
 
     var spokenValue: String {
