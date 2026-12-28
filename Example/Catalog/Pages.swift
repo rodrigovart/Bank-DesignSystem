@@ -129,6 +129,25 @@ struct FieldsPage: View {
     }
 }
 
+struct ListsPage: View {
+    var body: some View {
+        Card("Linhas") {
+            ListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
+            ListRow("Salário", subtitle: "Entrada", icon: .salary, value: "+ R$ 5.000,00", valueColor: .income)
+            ListRow("Só com título", icon: .tag)
+            ListRow("Um título comprido, que ocupa mais de uma linha", subtitle: "Apoio", icon: .chart, value: "R$ 1,00")
+        }
+        Card("Carregando") {
+            ListRow("Texto de mentira", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
+            ListRow("Outro texto", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
+        }
+        .skeleton()
+        StatusTag("Bloqueado", icon: .locked)
+            .frame(maxWidth: .infinity)
+            .gradientCard()
+    }
+}
+
 struct ContentPage: View {
     var body: some View {
         VStack(spacing: Spacing.medium) {

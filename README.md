@@ -33,7 +33,8 @@ Text("Saldo")
 | Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `QuickAction`, `TappableIcon` e `bottomBar` |
 | Cards | `Card`, `surfaceCard()` e `gradientCard(_:)` |
 | Campos | `InputField` |
-| Componentes | `DetailRow`, `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
+| Listas | `ListRow`, `IconBadge`, `DetailRow`, `StatusTag` e `skeleton()` |
+| Componentes | `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
 
 ## Paletas
 
@@ -106,6 +107,14 @@ InputField("E-mail", text: $email, error: emailError)
 
 `Card` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela, como o saldo.
 
+## Listas
+
+```swift
+ListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
+```
+
+Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`.
+
 ## Avisos
 
 ```swift
@@ -121,7 +130,7 @@ O aviso de sucesso some sozinho. O de erro espera o toque. Os dois vibram e são
 
 ## Catálogo
 
-`Example/` tem um app que mostra todos os componentes, com troca de paleta e de modo. Precisa de Xcode 16+ e XcodeGen (`brew install xcodegen`):
+`Example/` tem um app que mostra todas as cores, os ícones e os componentes, cada um em todos os estados, com troca de paleta e de modo. Precisa de Xcode 16+ e XcodeGen (`brew install xcodegen`):
 
 ```bash
 cd Example

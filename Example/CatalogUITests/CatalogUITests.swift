@@ -1,7 +1,7 @@
 import XCTest
 
 final class CatalogUITests: UITestCase {
-    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Conteúdo", "Avisos", "Erros"]
+    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Listas", "Conteúdo", "Avisos", "Erros"]
 
     func testEveryPageInLightAndDark() {
         capturePages(suffix: "claro")
@@ -63,6 +63,14 @@ final class CatalogUITests: UITestCase {
         app.textFields["Nome"].typeText("Ana")
         XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
         capture("campo-com-foco")
+    }
+
+    func testSkeletonIsHiddenFromVoiceOver() {
+        openPage("Listas")
+        let row = NSPredicate(format: "label CONTAINS %@", "Mercado")
+        XCTAssertTrue(app.descendants(matching: .any).matching(row).firstMatch.waitForExistence(timeout: 5))
+        let fake = NSPredicate(format: "label CONTAINS %@", "Texto de mentira")
+        XCTAssertEqual(app.descendants(matching: .any).matching(fake).count, 0)
     }
 
     func testSuccessNoticeGoesAwayAndErrorWaits() {
