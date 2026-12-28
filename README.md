@@ -4,13 +4,15 @@ Cores, espaçamentos e componentes SwiftUI do [Bank](https://github.com/rodrigov
 
 ## Como usar
 
+O pacote pede o Xcode 16 ou mais novo. No Xcode 15, use a versão `0.2.0`.
+
 No Xcode, em *File > Add Package Dependencies*, use `https://github.com/rodrigovart/Bank-DesignSystem`. No XcodeGen:
 
 ```yaml
 packages:
   BankDesignSystem:
     url: https://github.com/rodrigovart/Bank-DesignSystem
-    from: 0.2.0
+    from: 0.3.0
 ```
 
 ```swift
