@@ -44,30 +44,27 @@ public enum BankIcon: CaseIterable, Sendable {
         }
     }
 
-    fileprivate func text(size: CGFloat, relativeTo style: Font.TextStyle) -> Text {
-        Text(gmd: symbol, size: size, relativeTo: style, variant: GMD.Variant(fill: isFilled))
-    }
-
-    fileprivate var image: Image {
-        Image(gmd: symbol, variant: GMD.Variant(fill: isFilled))
+    fileprivate func image(size: CGFloat) -> Image {
+        Image(gmd: symbol, size: size, variant: GMD.Variant(fill: isFilled))
     }
 }
 
 /// Um ícone que acompanha o tamanho da letra. É decorativo: o VoiceOver lê o texto ao lado,
 /// ou o `accessibilityLabel` do botão, quando ele só tem o ícone.
+///
+/// É imagem, e não a letra da fonte de ícones: como texto, ele aparece para a acessibilidade
+/// do sistema com o nome em inglês, mesmo escondido.
 public struct IconView: View {
     let icon: BankIcon
-    let size: CGFloat
-    let textStyle: Font.TextStyle
+    @ScaledMetric private var size: CGFloat
 
     public init(_ icon: BankIcon, size: CGFloat = 20, relativeTo textStyle: Font.TextStyle = .body) {
         self.icon = icon
-        self.size = size
-        self.textStyle = textStyle
+        _size = ScaledMetric(wrappedValue: size, relativeTo: textStyle)
     }
 
     public var body: some View {
-        icon.text(size: size, relativeTo: textStyle)
+        icon.image(size: size)
             .accessibilityHidden(true)
     }
 }
@@ -82,7 +79,7 @@ public extension Image {
     /// Para onde o sistema só aceita `Image`, como a barra de abas. No resto, prefira `IconView`,
     /// que acompanha o tamanho da letra.
     init(icon: BankIcon) {
-        self = icon.image
+        self = icon.image(size: 24)
     }
 }
 
