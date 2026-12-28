@@ -30,6 +30,9 @@ public struct BankBarChartItem: Identifiable, Equatable, Sendable {
 ///
 /// Com letras muito grandes, os valores sairiam do gráfico, e as barras dão lugar a linhas.
 public struct BankBarChart: View {
+    /// Fina o bastante para sobrar um respiro entre as linhas de 44 pt.
+    private static let barHeight: CGFloat = 16
+
     let items: [BankBarChartItem]
     let showsBars: Bool
 
@@ -61,11 +64,11 @@ public struct BankBarChart: View {
             BarMark(
                 x: .value("Valor", item.amount),
                 y: .value("Nome", item.name),
-                height: .fixed(16)
+                height: .fixed(Self.barHeight)
             )
-            .cornerRadius(4)
+            .cornerRadius(Spacing.xSmall)
             .foregroundStyle(Color.brandPrimary)
-            .annotation(position: .trailing, spacing: 6) { BankText(item.value, .note) }
+            .annotation(position: .trailing, spacing: Spacing.xSmall) { BankText(item.value, .note) }
             .accessibilityLabel(item.name)
             .accessibilityValue(item.spokenValue)
         }
