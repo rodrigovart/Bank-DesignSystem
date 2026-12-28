@@ -45,12 +45,16 @@ struct IconsPage: View {
 struct TextsPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
-            Text("R$ 1.234,56").textRole(.amount)
-            Text("Título da tela").textRole(.title)
-            Text("Nome da seção").textRole(.heading)
-            Text("Texto comum").textRole(.body)
-            Text("Texto de apoio").textRole(.detail)
-            Text("Nota no fim do bloco").textRole(.caption)
+            BankText("R$ 1.234,56", .amount)
+            BankText("Título da tela", .title)
+            BankText("Nome da seção", .heading)
+            BankText("Texto comum")
+            BankText("Nome de um item", .label)
+            BankText("− R$ 80,00", .value)
+            BankText("Texto de apoio", .detail)
+            BankText("Nota no fim do bloco", .caption)
+            BankText("Nome de um atalho", .note)
+            BankText("+ R$ 5.000,00", .value, color: .income)
         }
         .surfaceCard()
         VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -110,14 +114,14 @@ struct CardsPage: View {
             DetailRow(label: "Nome", value: "Valor")
         }
         Card("Com ação", action: CardAction("Ver todas") { taps += 1 }) {
-            Text("Toques: \(taps)").textRole(.body)
+            BankText("Toques: \(taps)")
         }
         VStack(alignment: .leading, spacing: Spacing.small) {
-            Text("Em destaque").textRole(.title)
-            Text("Texto de apoio em branco").foregroundStyle(.white).textRole(.detail)
+            BankText("Em destaque", .title)
+            BankText("Texto de apoio em branco", .detail, color: .white)
         }
         .gradientCard()
-        Text("Neutro").textRole(.title).gradientCard(.neutral)
+        BankText("Neutro", .title).gradientCard(.neutral)
     }
 }
 
@@ -132,7 +136,7 @@ struct FieldsPage: View {
         // A tela que usa o campo também pode abrir o teclado, como ao aparecer.
         Button("Preencher o nome") { isNameFocused = true }
             .buttonStyle(.secondary)
-        Text("Você digitou: \(name)").textRole(.body)
+        BankText("Você digitou: \(name)")
         InputField("E-mail", text: $email, error: email.hasSuffix("@") ? "Confira o e-mail." : nil)
             .keyboardType(.emailAddress)
             .textInputAutocapitalization(.never)

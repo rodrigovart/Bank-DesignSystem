@@ -19,8 +19,7 @@ public struct InputField: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
-            Text(title)
-                .textRole(.detail)
+            BankText(title, .detail)
                 // O campo já tem este nome para o VoiceOver.
                 .accessibilityHidden(true)
             TextField(text: $text, prompt: Text(verbatim: "")) { Text(title) }

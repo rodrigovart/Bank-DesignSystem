@@ -38,19 +38,14 @@ public struct ListRow: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             texts {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.weight(.medium))
-                    if let subtitle { Text(subtitle).textRole(.caption) }
+                    BankText(title, .label)
+                    if let subtitle { BankText(subtitle, .caption) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let value {
-                    Text(value)
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(valueColor)
-                        // Um valor partido em duas linhas é difícil de ler: ele encolhe, e quem quebra é o título.
-                        .lineLimit(1)
-                        .minimumScaleFactor(TextRole.minimumAmountScale)
+                    BankText(value, .value, color: valueColor)
+                        // Um valor espremido é difícil de ler: a largura é dele primeiro, e quem quebra é o título.
                         .layoutPriority(1)
                 }
             }
@@ -90,7 +85,7 @@ public struct StatusTag: View {
 
     public var body: some View {
         Label(title, icon: icon, size: 18, relativeTo: .subheadline)
-            .font(.subheadline.weight(.semibold))
+            .font(TextRole.value.font)
             .foregroundStyle(.white)
             .padding(.horizontal, Spacing.medium)
             .padding(.vertical, Spacing.small)

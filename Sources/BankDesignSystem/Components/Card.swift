@@ -23,8 +23,7 @@ public struct Card<Content: View>: View {
 
         VStack(alignment: .leading, spacing: Spacing.small) {
             header {
-                Text(title)
-                    .textRole(.heading)
+                BankText(title, .heading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let action {
                     Button(action.title, action: action.perform)
@@ -68,7 +67,7 @@ public enum CardGradient: CaseIterable, Sendable {
 }
 
 public extension View {
-    /// Card em destaque, com texto branco. Um `textRole` cinza aqui dentro precisa de `foregroundStyle(.white)` antes.
+    /// Card em destaque, com texto branco. `detail` e `caption` são cinza: aqui dentro, passe `color: .white`.
     func gradientCard(_ gradient: CardGradient = .brand) -> some View {
         foregroundStyle(.white)
             .padding(Spacing.medium)
@@ -82,8 +81,8 @@ public extension View {
         Card("Últimos itens", action: CardAction("Ver todos") {}) {
             DetailRow(label: "Nome", value: "Valor")
         }
-        Text("Em destaque").textRole(.title).gradientCard()
-        Text("Neutro").textRole(.title).gradientCard(.neutral)
+        BankText("Em destaque", .title).gradientCard()
+        BankText("Neutro", .title).gradientCard(.neutral)
     }
     .padding()
     .background(Color.appBackground)

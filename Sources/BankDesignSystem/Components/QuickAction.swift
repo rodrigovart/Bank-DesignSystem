@@ -23,9 +23,7 @@ public struct QuickAction: View {
                     .foregroundStyle(isProminent ? Color.onBrandPrimary : Color.brandPrimary)
                     .frame(width: diameter, height: diameter)
                     .background(isProminent ? Color.brandPrimary : Color.surface, in: Circle())
-                Text(title)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.primary)
+                BankText(title, .note)
             }
             .frame(maxWidth: .infinity)
         }
