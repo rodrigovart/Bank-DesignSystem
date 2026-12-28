@@ -78,11 +78,12 @@ struct NoticesPage: View {
     var body: some View {
         HStack(spacing: Spacing.large) {
             Loader()
-            LoadingStateView()
             OutcomeMark(.success)
             OutcomeMark(.failure)
         }
         .surfaceCard()
+        LoadingStateView()
+            .frame(maxWidth: .infinity)
         Button("Mostrar sucesso") { notice = Notice(.success, "Cartão bloqueado") }
             .buttonStyle(.primary)
         Button("Mostrar erro") { notice = Notice(.failure, "Não foi possível bloquear o cartão.") }
