@@ -40,6 +40,12 @@ final class CatalogUITests: UITestCase {
         XCTAssertFalse(app.buttons["Desativado"].isEnabled)
     }
 
+    func testVoiceOverReadsTheHighlightedValueWithItsName() {
+        openPage("Textos")
+        let both = NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", "Total", "R$ 1.234,56")
+        XCTAssertTrue(app.descendants(matching: .any).matching(both).firstMatch.waitForExistence(timeout: 5))
+    }
+
     func testSuccessNoticeGoesAwayAndErrorWaits() {
         openPage("Avisos")
         app.buttons["Mostrar sucesso"].tap()
