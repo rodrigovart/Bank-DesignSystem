@@ -69,6 +69,23 @@ final class CatalogUITests: UITestCase {
         capture("campo-com-foco")
     }
 
+    /// O texto desce para dar lugar ao nome, e o que vem abaixo do campo fica parado.
+    func testFieldNameRisesWithoutMovingTheScreen() {
+        openPage("Campos")
+        let field = app.textFields["Nome"]
+        let button = app.buttons["Preencher o nome"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(button.exists)
+        let emptyPosition = field.frame.midY
+        let buttonPosition = button.frame.minY
+
+        field.tap()
+        field.typeText("Ana")
+        XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(field.frame.midY, emptyPosition)
+        XCTAssertEqual(button.frame.minY, buttonPosition, accuracy: 1)
+    }
+
     func testSkeletonOnlySaysThatItIsLoading() {
         openPage("Listas")
         let row = NSPredicate(format: "label CONTAINS %@", "Mercado")
