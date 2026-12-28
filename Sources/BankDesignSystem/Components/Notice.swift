@@ -99,6 +99,7 @@ private struct NoticeView: View {
 }
 
 /// Marca grande de resultado, para o topo de um comprovante ou de uma tela final.
+/// É decorativa: ponha ao lado um texto com o resultado, que é o que o VoiceOver lê.
 public struct OutcomeMark: View {
     let outcome: Outcome
 
