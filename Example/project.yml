@@ -10,6 +10,9 @@ options:
 packages:
   BankDesignSystem:
     path: ..
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
 targets:
   Catalog:
     type: application
@@ -20,7 +23,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rodrigovart.BankDesignSystem.Catalog
-        SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Catálogo
@@ -39,4 +41,3 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rodrigovart.BankDesignSystem.CatalogUITests
         GENERATE_INFOPLIST_FILE: YES
-        SWIFT_VERSION: "5.0"
