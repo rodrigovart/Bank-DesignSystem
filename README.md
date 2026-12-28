@@ -113,7 +113,7 @@ InputField("E-mail", text: $email, error: emailError)
 ListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
 ```
 
-Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`.
+Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
 
 ## Avisos
 

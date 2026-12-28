@@ -32,7 +32,7 @@ public struct ListRow: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
             : AnyLayout(HStackLayout(spacing: Spacing.small))
 
-        HStack(spacing: 12) {
+        HStack(spacing: Spacing.medium) {
             IconBadge(icon)
             texts {
                 VStack(alignment: .leading, spacing: 2) {
@@ -53,7 +53,7 @@ public struct ListRow: View {
                 }
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, Spacing.small)
         .accessibilityElement(children: .combine)
     }
 }
@@ -72,7 +72,7 @@ public struct IconBadge: View {
         IconView(icon, size: 20, relativeTo: .subheadline)
             .foregroundStyle(Color.brandPrimary)
             .frame(width: diameter, height: diameter)
-            .background(Color.brandPrimary.opacity(0.12), in: Circle())
+            .background(Color.brandTint, in: Circle())
     }
 }
 
@@ -90,19 +90,20 @@ public struct StatusTag: View {
         Label(title, icon: icon, size: 18, relativeTo: .subheadline)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.white)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, Spacing.medium)
             .padding(.vertical, Spacing.small)
-            .background(.black.opacity(0.75), in: Capsule())
+            .background(Color.scrim, in: Capsule())
     }
 }
 
 public extension View {
     /// Transforma a tela, montada com dados de mentira, no desenho do que está carregando.
-    /// Não aceita toques, e o VoiceOver não lê os dados de mentira.
+    /// Não aceita toques, e o VoiceOver diz só "Carregando", sem ler os dados de mentira.
     func skeleton() -> some View {
         redacted(reason: .placeholder)
             .disabled(true)
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Carregando")
     }
 }
 
