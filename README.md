@@ -29,6 +29,7 @@ Text("Saldo")
 | Paletas | `ThemePalette`: verde, azul, roxo e laranja |
 | Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `IconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
+| Textos | `textRole(_:)`, com seis papéis, `Paragraph` e `HighlightedValue` |
 | Componentes | `PrimaryButtonStyle`, `QuickAction`, `DetailRow`, `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
 
 ## Paletas
@@ -53,6 +54,24 @@ IconView(.success, size: 48)
 ```
 
 O nome diz o significado, e não o desenho. Ícone novo entra como `case` em `BankIcon`, o único lugar que conhece a biblioteca [Google-Material-Design-Icons-Swift](https://github.com/Vaberer/Google-Material-Design-Icons-Swift) (MIT; os desenhos são do Google, com licença Apache 2.0). Ela soma cerca de 3 MB ao app.
+
+## Textos
+
+```swift
+Text("Qual é o valor?").textRole(.title)
+Paragraph("Digite um CPF, celular, e-mail ou chave aleatória.")
+```
+
+| Papel | Para quê |
+|---|---|
+| `amount` | Valor em destaque. Fica em uma linha e encolhe para caber |
+| `title` | Pergunta ou nome no topo da tela |
+| `heading` | Nome de seção ou de card |
+| `body` | Texto comum |
+| `detail` | Apoio, como o nome acima de um valor |
+| `caption` | Nota no fim de um bloco |
+
+`title` e `heading` já são títulos para o VoiceOver.
 
 ## Avisos
 

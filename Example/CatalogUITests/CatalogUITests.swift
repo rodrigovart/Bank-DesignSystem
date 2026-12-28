@@ -1,7 +1,7 @@
 import XCTest
 
 final class CatalogUITests: UITestCase {
-    private let pages = ["Cores", "Ícones", "Botões", "Conteúdo", "Avisos", "Erros"]
+    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Conteúdo", "Avisos", "Erros"]
 
     func testEveryPageInLightAndDark() {
         capturePages(suffix: "claro")

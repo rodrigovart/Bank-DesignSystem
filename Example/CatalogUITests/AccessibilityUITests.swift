@@ -11,6 +11,7 @@ final class AccessibilityUITests: UITestCase {
 
     func testColors() throws { try audit("Cores") }
     func testIcons() throws { try audit("Ícones") }
+    func testTexts() throws { try audit("Textos") }
     func testButtons() throws { try audit("Botões") }
     func testContent() throws { try audit("Conteúdo") }
     func testNotices() throws { try audit("Avisos") }
