@@ -1,0 +1,18 @@
+# Xcode
+*.xcuserstate
+DerivedData/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+
+# Projeto do catálogo, gerado pelo XcodeGen (rode `xcodegen` em Example/)
+*.xcodeproj/
+
+# Agente de QA: material e teste temporários
+.qa/
+/report/
+Example/CatalogUITests/Exploration/
