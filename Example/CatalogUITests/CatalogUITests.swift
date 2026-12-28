@@ -68,6 +68,12 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["R$ 1.234,56"].waitForExistence(timeout: 5))
     }
 
+    func testVoiceOverSaysThatTheChartValuesAreHidden() {
+        openPage("Gráficos")
+        let hidden = NSPredicate(format: "label == %@", "Mercado, Valor oculto")
+        XCTAssertTrue(app.descendants(matching: .any).matching(hidden).firstMatch.waitForExistence(timeout: 5))
+    }
+
     func testFieldShowsTheErrorUntilItIsFixed() {
         openPage("Campos")
         XCTAssertTrue(app.staticTexts["Confira o e-mail."].waitForExistence(timeout: 5))

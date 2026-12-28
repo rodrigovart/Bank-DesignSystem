@@ -7,6 +7,7 @@ public struct BankBarChartItem: Identifiable, Equatable, Sendable {
     let icon: BankIcon
     let amount: Decimal
     let value: String
+    let spokenValue: String
 
     /// O nome identifica a barra: dois itens com o mesmo nome virariam uma barra só.
     public var id: String { name }
@@ -14,11 +15,13 @@ public struct BankBarChartItem: Identifiable, Equatable, Sendable {
     /// - Parameters:
     ///   - amount: define o comprimento da barra.
     ///   - value: o texto ao lado dela, já formatado.
-    public init(_ name: String, icon: BankIcon, amount: Decimal, value: String) {
+    ///   - spokenValue: o que o VoiceOver lê, quando o texto na tela não diz nada em voz alta, como "R$ ••••".
+    public init(_ name: String, icon: BankIcon, amount: Decimal, value: String, spokenValue: String? = nil) {
         self.name = name
         self.icon = icon
         self.amount = amount
         self.value = value
+        self.spokenValue = spokenValue ?? value
     }
 }
 
@@ -42,7 +45,11 @@ public struct BankBarChart: View {
     public var body: some View {
         if typeSize.isAccessibilitySize || !showsBars {
             VStack(spacing: 0) {
-                ForEach(items) { BankListRow($0.name, icon: $0.icon, value: $0.value) }
+                ForEach(items) { item in
+                    BankListRow(item.name, icon: item.icon, value: item.value)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(item.name), \(item.spokenValue)")
+                }
             }
         } else {
             chart
@@ -60,7 +67,7 @@ public struct BankBarChart: View {
             .foregroundStyle(Color.brandPrimary)
             .annotation(position: .trailing, spacing: 6) { BankText(item.value, .note) }
             .accessibilityLabel(item.name)
-            .accessibilityValue(item.value)
+            .accessibilityValue(item.spokenValue)
         }
         .chartXAxis(.hidden)
         .chartXScale(domain: 0...Self.upperBound(of: items))
