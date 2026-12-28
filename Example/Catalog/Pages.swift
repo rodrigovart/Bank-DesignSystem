@@ -148,9 +148,9 @@ struct ListsPage: View {
             ListRow("Só com título", icon: .tag)
             ListRow("Um título comprido, que ocupa mais de uma linha", subtitle: "Apoio", icon: .chart, value: "R$ 1,00")
         }
-        Card("Carregando") {
+        Card("Título de mentira") {
             ListRow("Texto de mentira", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
-            ListRow("Outro texto", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
+            ListRow("Outro texto de mentira", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
         }
         .skeleton()
         StatusTag("Bloqueado", icon: .locked)

@@ -104,8 +104,14 @@ public extension View {
     func skeleton() -> some View {
         redacted(reason: .placeholder)
             .disabled(true)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Carregando")
+            .accessibilityHidden(true)
+            // Em um elemento à parte: com o nome na própria view, os textos de dentro continuam expostos.
+            .overlay {
+                Color.clear
+                    .allowsHitTesting(false)
+                    .accessibilityElement()
+                    .accessibilityLabel("Carregando")
+            }
     }
 }
 
