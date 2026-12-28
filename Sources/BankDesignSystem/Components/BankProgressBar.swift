@@ -21,7 +21,7 @@ public struct BankProgressBar: View {
 
     public var body: some View {
         Capsule()
-            .fill(Color.textSecondary.opacity(0.2))
+            .fill(Color.track)
             .overlay {
                 GeometryReader { bar in
                     Capsule().fill(color).frame(width: bar.size.width * fraction)
