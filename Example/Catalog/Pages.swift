@@ -96,6 +96,39 @@ struct ButtonsPage: View {
     }
 }
 
+struct CardsPage: View {
+    @State private var taps = 0
+
+    var body: some View {
+        Card("Com título") {
+            DetailRow(label: "Nome", value: "Valor")
+        }
+        Card("Com ação", action: CardAction("Ver todas") { taps += 1 }) {
+            Text("Toques: \(taps)").textRole(.body)
+        }
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            Text("Em destaque").textRole(.title)
+            Text("Texto de apoio em branco").foregroundStyle(.white).textRole(.detail)
+        }
+        .gradientCard()
+        Text("Neutro").textRole(.title).gradientCard(.neutral)
+    }
+}
+
+struct FieldsPage: View {
+    @State private var name = ""
+    @State private var email = "ana@"
+
+    var body: some View {
+        InputField("Nome", text: $name)
+        Text("Você digitou: \(name)").textRole(.body)
+        InputField("E-mail", text: $email, error: email.hasSuffix("@") ? "Confira o e-mail." : nil)
+            .keyboardType(.emailAddress)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+    }
+}
+
 struct ContentPage: View {
     var body: some View {
         VStack(spacing: Spacing.medium) {

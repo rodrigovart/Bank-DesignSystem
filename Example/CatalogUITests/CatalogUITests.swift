@@ -1,7 +1,7 @@
 import XCTest
 
 final class CatalogUITests: UITestCase {
-    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Conteúdo", "Avisos", "Erros"]
+    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Conteúdo", "Avisos", "Erros"]
 
     func testEveryPageInLightAndDark() {
         capturePages(suffix: "claro")
@@ -44,6 +44,25 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(app.buttons["O aviso fica acima da ação fixa"].waitForExistence(timeout: 5))
         capture("aviso-acima-da-acao-fixa")
         XCTAssertEqual(app.buttons["Enviando"].value as? String, "Carregando")
+    }
+
+    func testCardAction() {
+        openPage("Cards")
+        app.buttons["Ver todas"].tap()
+        XCTAssertTrue(app.staticTexts["Toques: 1"].waitForExistence(timeout: 5))
+    }
+
+    func testFieldShowsTheErrorUntilItIsFixed() {
+        openPage("Campos")
+        XCTAssertTrue(app.staticTexts["Confira o e-mail."].waitForExistence(timeout: 5))
+        app.textFields["E-mail"].tap()
+        app.textFields["E-mail"].typeText("exemplo.com")
+        XCTAssertTrue(app.staticTexts["Confira o e-mail."].waitForNonExistence(timeout: 5))
+
+        app.textFields["Nome"].tap()
+        app.textFields["Nome"].typeText("Ana")
+        XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
+        capture("campo-com-foco")
     }
 
     func testSuccessNoticeGoesAwayAndErrorWaits() {
