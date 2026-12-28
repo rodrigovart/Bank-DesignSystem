@@ -76,10 +76,12 @@ final class CatalogUITests: UITestCase {
         let button = app.buttons["Preencher o nome"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertTrue(button.exists)
+        // O teclado pode rolar a tela ao abrir: as medidas começam depois dele.
+        field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         let emptyPosition = field.frame.midY
         let buttonPosition = button.frame.minY
 
-        field.tap()
         field.typeText("Ana")
         XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
         XCTAssertGreaterThan(field.frame.midY, emptyPosition)
