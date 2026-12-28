@@ -68,6 +68,13 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["R$ 1.234,56"].waitForExistence(timeout: 5))
     }
 
+    func testVoiceOverReadsTheProgressBar() {
+        openPage("Gráficos")
+        let bar = app.progressIndicators["Limite usado"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 5))
+        XCTAssertEqual(bar.value as? String, "40%")
+    }
+
     func testVoiceOverSaysThatTheChartValuesAreHidden() {
         openPage("Gráficos")
         let hidden = NSPredicate(format: "label == %@", "Mercado, Valor oculto")
