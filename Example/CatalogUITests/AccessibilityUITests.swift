@@ -16,7 +16,7 @@ final class AccessibilityUITests: UITestCase {
     func testErrors() throws { try audit("Erros") }
 
     private func audit(_ page: String) throws {
-        open(page)
+        openPage(page)
         // Contraste fica com o `ColorContrastTests`, que mede a cor exata. Letra grande fica com
         // `testEveryPageWithTheLargestText`: na auditoria, o que sai da tela não pode ser medido.
         try app.performAccessibilityAudit(for: .all.subtracting([.dynamicType, .contrast]))
