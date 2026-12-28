@@ -112,14 +112,13 @@ public struct OutcomeMark: View {
     public var body: some View {
         IconView(outcome.icon, size: 64, relativeTo: .largeTitle)
             .foregroundStyle(outcome.color)
-            // Começa no tamanho final: uma imagem gerada da tela não chega a animar.
-            .keyframeAnimator(initialValue: 1.0, trigger: hasAppeared) { mark, scale in
+            // A primeira fase é o tamanho final, usado também quando a tela vira imagem.
+            .phaseAnimator([1, reduceMotion ? 1 : 0.4], trigger: hasAppeared) { mark, scale in
                 mark.scaleEffect(scale)
-            } keyframes: { _ in
-                MoveKeyframe(reduceMotion ? 1 : 0.4)
-                SpringKeyframe(1, duration: 0.6, spring: .bouncy)
+            } animation: { scale in
+                scale == 1 ? .bouncy(duration: 0.6) : nil
             }
-            .onAppear { hasAppeared = true }
+            .task { hasAppeared = true }
     }
 }
 
