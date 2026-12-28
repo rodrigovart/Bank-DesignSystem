@@ -6,7 +6,12 @@ public enum BankIcon: CaseIterable, Sendable {
     case home, statement, card, credit, transfer, settings
     case locked, share, visible, hidden, success, error, offline
     case chart, empty, swatch
+    case bank, budget, calendar, recurring, incoming, outgoing
+    case add, delete, search, undo, disclosure, check, unselected
+    // Categorias de lançamento.
     case groceries, food, transport, health, subscriptions, salary, tag
+    case housing, utilities, supplies, entertainment, clothing, beauty, gifts, electronics, education, other
+    case pets, travel, fitness, coffee, children, repairs, music
 
     /// Os que indicam estado ou preenchem uma amostra de cor são cheios.
     private var isFilled: Bool {
@@ -34,6 +39,20 @@ public enum BankIcon: CaseIterable, Sendable {
         case .chart: .barChart
         case .empty: .inbox
         case .swatch: .circle
+        case .bank: .accountBalance
+        case .budget: .donutSmall
+        case .calendar: .calendarMonth
+        case .recurring: .eventRepeat
+        // Para cima, o que faz o saldo subir. Para baixo, o que faz descer.
+        case .incoming: .arrowUpward
+        case .outgoing: .arrowDownward
+        case .add: .add
+        case .delete: .delete
+        case .search: .search
+        case .undo: .undo
+        case .disclosure: .chevronRight
+        case .check: .check
+        case .unselected: .radioButtonUnchecked
         case .groceries: .shoppingCart
         case .food: .restaurant
         case .transport: .directionsCar
@@ -41,6 +60,23 @@ public enum BankIcon: CaseIterable, Sendable {
         case .subscriptions: .subscriptions
         case .salary: .work
         case .tag: .sell
+        case .housing: .house
+        case .utilities: .bolt
+        case .supplies: .inventory2
+        case .entertainment: .confirmationNumber
+        case .clothing: .checkroom
+        case .beauty: .spa
+        case .gifts: .redeem
+        case .electronics: .devices
+        case .education: .school
+        case .other: .category
+        case .pets: .pets
+        case .travel: .flight
+        case .fitness: .fitnessCenter
+        case .coffee: .localCafe
+        case .children: .childCare
+        case .repairs: .build
+        case .music: .musicNote
         }
     }
 
