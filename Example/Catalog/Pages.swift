@@ -153,16 +153,23 @@ struct ListsPage: View {
             ListRow("Outro texto de mentira", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
         }
         .skeleton()
-        HStack(spacing: Spacing.medium) {
-            IconBadge(.bank)
-            MonogramBadge("Az", color: .blue)
-            MonogramBadge("Am", color: .yellow)
-            MonogramBadge("P", color: .black)
+        // Com a maior letra do sistema, os quatro não cabem lado a lado.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.medium) { badges }
+            VStack(spacing: Spacing.medium) { badges }
         }
         .surfaceCard()
         StatusTag("Bloqueado", icon: .locked)
             .frame(maxWidth: .infinity)
             .gradientCard()
+    }
+
+    @ViewBuilder
+    private var badges: some View {
+        IconBadge(.bank)
+        MonogramBadge("Az", color: .blue)
+        MonogramBadge("Am", color: .yellow)
+        MonogramBadge("P", color: .black)
     }
 }
 

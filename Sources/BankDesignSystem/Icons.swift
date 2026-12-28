@@ -43,6 +43,7 @@ public enum BankIcon: CaseIterable, Sendable {
         case .budget: .donutSmall
         case .calendar: .calendarMonth
         case .recurring: .eventRepeat
+        // Para cima, o que faz o saldo subir. Para baixo, o que faz descer.
         case .incoming: .arrowUpward
         case .outgoing: .arrowDownward
         case .add: .add
