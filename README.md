@@ -31,6 +31,8 @@ Text("Saldo")
 | Medidas | `Spacing` e `Radius` |
 | Textos | `textRole(_:)`, com seis papéis, `Paragraph` e `HighlightedValue` |
 | Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `QuickAction`, `TappableIcon` e `bottomBar` |
+| Cards | `Card`, `surfaceCard()` e `gradientCard(_:)` |
+| Campos | `InputField` |
 | Componentes | `DetailRow`, `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
 
 ## Paletas
@@ -90,6 +92,19 @@ Para deixar a ação sempre à vista, embaixo da tela:
 ScrollView { content }
     .bottomBar { Button("Continuar") { next() }.buttonStyle(.primary) }
 ```
+
+## Cards e campos
+
+```swift
+Card("Últimos itens", action: CardAction("Ver todos") { showAll() }) {
+    DetailRow(label: "Nome", value: "Valor")
+}
+
+InputField("E-mail", text: $email, error: emailError)
+    .keyboardType(.emailAddress)
+```
+
+`Card` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela, como o saldo.
 
 ## Avisos
 
