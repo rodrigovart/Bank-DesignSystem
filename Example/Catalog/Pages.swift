@@ -72,6 +72,25 @@ struct ContentPage: View {
     }
 }
 
+struct NoticesPage: View {
+    @Binding var notice: Notice?
+
+    var body: some View {
+        HStack(spacing: Spacing.large) {
+            Loader()
+            OutcomeMark(.success)
+            OutcomeMark(.failure)
+        }
+        .surfaceCard()
+        LoadingStateView()
+            .frame(maxWidth: .infinity)
+        Button("Mostrar sucesso") { notice = Notice(.success, "Cartão bloqueado") }
+            .buttonStyle(.primary)
+        Button("Mostrar erro") { notice = Notice(.failure, "Não foi possível bloquear o cartão.") }
+            .buttonStyle(.primary)
+    }
+}
+
 struct ErrorsPage: View {
     @State private var retries = 0
 
