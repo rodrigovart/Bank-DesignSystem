@@ -29,14 +29,16 @@ Text("Saldo")
 |---|---|
 | Cores | `brandPrimary`, `surface`, `textSecondary`, `income`, `danger` e outras, com versão clara e escura |
 | Paletas | `ThemePalette`: verde, azul, roxo e laranja |
-| Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `IconView`, `Label(_:icon:)` e `Image(icon:)` |
+| Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `BankIconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
-| Textos | `BankText`, com nove papéis, `Paragraph` e `HighlightedValue` |
-| Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `QuickAction`, `TappableIcon` e `bottomBar` |
-| Cards | `Card`, `surfaceCard()` e `gradientCard(_:)` |
-| Campos | `InputField` |
-| Listas | `ListRow`, `IconBadge`, `MonogramBadge`, `DetailRow`, `StatusTag` e `skeleton()` |
-| Componentes | `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
+| Textos | `BankText`, com nove papéis, `BankParagraph` e `BankHighlightedValue` |
+| Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `BankQuickAction`, `BankTappableIcon` e `bottomBar` |
+| Cards | `BankCard`, `surfaceCard()` e `gradientCard(_:)` |
+| Campos | `BankInputField` |
+| Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankStatusTag` e `skeleton()` |
+| Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
+
+Todo componente começa com `Bank`, para não se confundir com os tipos do app e do SwiftUI. Medidas, cores, estilos de botão e modificadores, como `Spacing.medium` e `.surfaceCard()`, não levam o prefixo.
 
 ## Paletas
 
@@ -56,7 +58,7 @@ Uma paleta nova entra como `case` em `ThemePalette`, e o compilador aponta cada 
 
 ```swift
 Label("Compartilhar", icon: .share)
-IconView(.success, size: 48)
+BankIconView(.success, size: 48)
 ```
 
 O nome diz o significado, e não o desenho. Ícone novo entra como `case` em `BankIcon`, o único lugar que conhece a biblioteca [Google-Material-Design-Icons-Swift](https://github.com/Vaberer/Google-Material-Design-Icons-Swift) (MIT; os desenhos são do Google, com licença Apache 2.0). Ela soma cerca de 3 MB ao app.
@@ -66,7 +68,7 @@ O nome diz o significado, e não o desenho. Ícone novo entra como `case` em `Ba
 ```swift
 BankText("Qual é o valor?", .title)
 BankText("+ R$ 5.000,00", .value, color: .income)
-Paragraph("Digite um CPF, celular, e-mail ou chave aleatória.")
+BankParagraph("Digite um CPF, celular, e-mail ou chave aleatória.")
 ```
 
 | Papel | Para quê |
@@ -105,28 +107,28 @@ ScrollView { content }
 ## Cards e campos
 
 ```swift
-Card("Últimos itens", action: CardAction("Ver todos") { showAll() }) {
-    DetailRow(label: "Nome", value: "Valor")
+BankCard("Últimos itens", action: BankCardAction("Ver todos") { showAll() }) {
+    BankDetailRow(label: "Nome", value: "Valor")
 }
 
-InputField("E-mail", text: $email, error: emailError)
+BankInputField("E-mail", text: $email, error: emailError)
     .keyboardType(.emailAddress)
 ```
 
-No `InputField`, o nome fica dentro do campo e sobe quando a pessoa digita. O VoiceOver lê o nome nos dois casos.
+No `BankInputField`, o nome fica dentro do campo e sobe quando a pessoa digita. O VoiceOver lê o nome nos dois casos.
 
-`Card` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela, como o saldo.
+`BankCard` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela, como o saldo.
 
 ## Listas
 
 ```swift
-ListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
+BankListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
 ```
 
-Para o que tem marca própria, como um banco, `MonogramBadge` põe as letras no círculo. A cor vem de quem usa, e as letras saem em preto ou em branco, o que for mais legível:
+Para o que tem marca própria, como um banco, `BankMonogramBadge` põe as letras no círculo. A cor vem de quem usa, e as letras saem em preto ou em branco, o que for mais legível:
 
 ```swift
-MonogramBadge("Az", color: .blue)
+BankMonogramBadge("Az", color: .blue)
 ```
 
 Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
@@ -134,12 +136,12 @@ Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skel
 ## Avisos
 
 ```swift
-@State private var notice: Notice?
+@State private var notice: BankNotice?
 
 CardsView()
     .notice($notice)
 
-notice = Notice(.success, "Cartão bloqueado")
+notice = BankNotice(.success, "Cartão bloqueado")
 ```
 
 O aviso de sucesso some sozinho. O de erro espera o toque. Os dois vibram e são lidos pelo VoiceOver.

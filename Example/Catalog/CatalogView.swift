@@ -20,7 +20,7 @@ enum CatalogPage: String, CaseIterable, Identifiable {
 struct CatalogView: View {
     @Binding var palette: ThemePalette
     @Binding var isDark: Bool
-    @State private var notice: Notice?
+    @State private var notice: BankNotice?
 
     var body: some View {
         NavigationStack {
@@ -76,7 +76,7 @@ struct CatalogView: View {
 
         if page == .buttons {
             content.bottomBar {
-                Button("Ação fixa") { notice = Notice(.success, "O aviso fica acima da ação fixa") }
+                Button("Ação fixa") { notice = BankNotice(.success, "O aviso fica acima da ação fixa") }
                     .buttonStyle(.primary)
             }
         } else {

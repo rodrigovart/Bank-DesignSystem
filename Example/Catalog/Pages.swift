@@ -31,7 +31,7 @@ struct IconsPage: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), alignment: .top)], spacing: Spacing.large) {
             ForEach(BankIcon.allCases, id: \.self) { icon in
                 VStack(spacing: Spacing.small) {
-                    IconView(icon, size: 32)
+                    BankIconView(icon, size: 32)
                         .foregroundStyle(Color.brandPrimary)
                     Text(String(describing: icon))
                         .font(.caption)
@@ -58,13 +58,13 @@ struct TextsPage: View {
         }
         .surfaceCard()
         VStack(alignment: .leading, spacing: Spacing.medium) {
-            HighlightedValue(label: "Total", value: "R$ 1.234,56")
-            HighlightedValue(label: "Com cor", value: "R$ 1.234.567.890,12")
+            BankHighlightedValue(label: "Total", value: "R$ 1.234,56")
+            BankHighlightedValue(label: "Com cor", value: "R$ 1.234.567.890,12")
                 .foregroundStyle(Color.brandPrimary)
         }
         .surfaceCard()
-        Paragraph("Um parágrafo tem mais de uma frase. Ele ocupa a largura toda e quebra em quantas linhas precisar.")
-        Paragraph("Este é um parágrafo de apoio, com a cor de texto secundário.")
+        BankParagraph("Um parágrafo tem mais de uma frase. Ele ocupa a largura toda e quebra em quantas linhas precisar.")
+        BankParagraph("Este é um parágrafo de apoio, com a cor de texto secundário.")
             .foregroundStyle(Color.textSecondary)
     }
 }
@@ -97,11 +97,11 @@ struct ButtonsPage: View {
                 .buttonStyle(.text)
                 .disabled(true)
             Spacer()
-            Button { taps += 1 } label: { TappableIcon("Ajustes", icon: .settings) }
+            Button { taps += 1 } label: { BankTappableIcon("Ajustes", icon: .settings) }
         }
         HStack(alignment: .top) {
-            QuickAction(title: "Destaque", icon: .transfer, isProminent: true) { taps += 1 }
-            QuickAction(title: "Comum", icon: .card) { taps += 1 }
+            BankQuickAction(title: "Destaque", icon: .transfer, isProminent: true) { taps += 1 }
+            BankQuickAction(title: "Comum", icon: .card) { taps += 1 }
         }
     }
 }
@@ -110,10 +110,10 @@ struct CardsPage: View {
     @State private var taps = 0
 
     var body: some View {
-        Card("Com título") {
-            DetailRow(label: "Nome", value: "Valor")
+        BankCard("Com título") {
+            BankDetailRow(label: "Nome", value: "Valor")
         }
-        Card("Com ação", action: CardAction("Ver todas") { taps += 1 }) {
+        BankCard("Com ação", action: BankCardAction("Ver todas") { taps += 1 }) {
             BankText("Toques: \(taps)")
         }
         VStack(alignment: .leading, spacing: Spacing.small) {
@@ -131,13 +131,13 @@ struct FieldsPage: View {
     @FocusState private var isNameFocused: Bool
 
     var body: some View {
-        InputField("Nome", text: $name)
+        BankInputField("Nome", text: $name)
             .focused($isNameFocused)
         // A tela que usa o campo também pode abrir o teclado, como ao aparecer.
         Button("Preencher o nome") { isNameFocused = true }
             .buttonStyle(.secondary)
         BankText("Você digitou: \(name)")
-        InputField("E-mail", text: $email, error: email.hasSuffix("@") ? "Confira o e-mail." : nil)
+        BankInputField("E-mail", text: $email, error: email.hasSuffix("@") ? "Confira o e-mail." : nil)
             .keyboardType(.emailAddress)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
@@ -146,15 +146,15 @@ struct FieldsPage: View {
 
 struct ListsPage: View {
     var body: some View {
-        Card("Linhas") {
-            ListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
-            ListRow("Salário", subtitle: "Entrada", icon: .salary, value: "+ R$ 5.000,00", valueColor: .income)
-            ListRow("Só com título", icon: .tag)
-            ListRow("Um título comprido, que ocupa mais de uma linha", subtitle: "Apoio", icon: .chart, value: "R$ 1,00")
+        BankCard("Linhas") {
+            BankListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
+            BankListRow("Salário", subtitle: "Entrada", icon: .salary, value: "+ R$ 5.000,00", valueColor: .income)
+            BankListRow("Só com título", icon: .tag)
+            BankListRow("Um título comprido, que ocupa mais de uma linha", subtitle: "Apoio", icon: .chart, value: "R$ 1,00")
         }
-        Card("Título de mentira") {
-            ListRow("Texto de mentira", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
-            ListRow("Outro texto de mentira", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
+        BankCard("Título de mentira") {
+            BankListRow("Texto de mentira", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
+            BankListRow("Outro texto de mentira", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
         }
         .skeleton()
         // Com a maior letra do sistema, os quatro não cabem lado a lado.
@@ -163,48 +163,48 @@ struct ListsPage: View {
             VStack(spacing: Spacing.medium) { badges }
         }
         .surfaceCard()
-        StatusTag("Bloqueado", icon: .locked)
+        BankStatusTag("Bloqueado", icon: .locked)
             .frame(maxWidth: .infinity)
             .gradientCard()
     }
 
     @ViewBuilder
     private var badges: some View {
-        IconBadge(.bank)
-        MonogramBadge("Az", color: .blue)
-        MonogramBadge("Am", color: .yellow)
-        MonogramBadge("P", color: .black)
+        BankIconBadge(.bank)
+        BankMonogramBadge("Az", color: .blue)
+        BankMonogramBadge("Am", color: .yellow)
+        BankMonogramBadge("P", color: .black)
     }
 }
 
 struct ContentPage: View {
     var body: some View {
         VStack(spacing: Spacing.medium) {
-            DetailRow(label: "Nome", value: "Valor")
-            DetailRow(label: "Com cor", value: "Entrada", valueColor: .income)
-            DetailRow(label: "Um nome comprido", value: "Um valor comprido, que ocupa mais de uma linha")
+            BankDetailRow(label: "Nome", value: "Valor")
+            BankDetailRow(label: "Com cor", value: "Entrada", valueColor: .income)
+            BankDetailRow(label: "Um nome comprido", value: "Um valor comprido, que ocupa mais de uma linha")
         }
         .surfaceCard()
         Text("Título de seção").sectionCaption()
-        EmptyStateView("Nada por aqui", message: "O que você criar vai aparecer nesta tela.")
+        BankEmptyState("Nada por aqui", message: "O que você criar vai aparecer nesta tela.")
     }
 }
 
 struct NoticesPage: View {
-    @Binding var notice: Notice?
+    @Binding var notice: BankNotice?
 
     var body: some View {
         HStack(spacing: Spacing.large) {
-            Loader()
-            OutcomeMark(.success)
-            OutcomeMark(.failure)
+            BankLoader()
+            BankOutcomeMark(.success)
+            BankOutcomeMark(.failure)
         }
         .surfaceCard()
-        LoadingStateView()
+        BankLoadingState()
             .frame(maxWidth: .infinity)
-        Button("Mostrar sucesso") { notice = Notice(.success, "Cartão bloqueado") }
+        Button("Mostrar sucesso") { notice = BankNotice(.success, "Cartão bloqueado") }
             .buttonStyle(.primary)
-        Button("Mostrar erro") { notice = Notice(.failure, "Não foi possível bloquear o cartão.") }
+        Button("Mostrar erro") { notice = BankNotice(.failure, "Não foi possível bloquear o cartão.") }
             .buttonStyle(.primary)
     }
 }
@@ -213,8 +213,8 @@ struct ErrorsPage: View {
     @State private var retries = 0
 
     var body: some View {
-        InlineError(message: "Confira o que você digitou.")
-        ErrorStateView(message: "Não foi possível carregar.") {
+        BankInlineError(message: "Confira o que você digitou.")
+        BankErrorState(message: "Não foi possível carregar.") {
             retries += 1
             // Uma espera como a de uma busca de verdade, para o botão mostrar que está tentando.
             try? await Task.sleep(for: .seconds(2))

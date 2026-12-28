@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Lista ou tela sem conteúdo. Diz o que falta e, se ajudar, quando algo vai aparecer.
-public struct EmptyStateView: View {
+public struct BankEmptyState: View {
     let title: String
     let icon: BankIcon
     let message: String?
@@ -17,7 +17,7 @@ public struct EmptyStateView: View {
             Label {
                 Text(title)
             } icon: {
-                IconView(icon, size: 48, relativeTo: .largeTitle)
+                BankIconView(icon, size: 48, relativeTo: .largeTitle)
             }
         } description: {
             // O cinza do sistema tem pouco contraste neste fundo.
@@ -27,5 +27,5 @@ public struct EmptyStateView: View {
 }
 
 #Preview {
-    EmptyStateView("Nenhuma transação", message: "Suas compras vão aparecer aqui.")
+    BankEmptyState("Nenhuma transação", message: "Suas compras vão aparecer aqui.")
 }

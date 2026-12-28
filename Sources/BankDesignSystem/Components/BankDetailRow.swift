@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Par de nome e valor. Com letras muito grandes, o valor vai para a linha de baixo.
-public struct DetailRow: View {
+public struct BankDetailRow: View {
     let label: String
     let value: String
     let valueColor: Color

@@ -66,7 +66,7 @@ private struct WideButtonLabel: View {
             .padding(.vertical, Spacing.small)
             .frame(maxWidth: .infinity, minHeight: 52)
             .overlay {
-                if isLoading { Loader(size: loaderSize, color: color).accessibilityHidden(true) }
+                if isLoading { BankLoader(size: loaderSize, color: color).accessibilityHidden(true) }
             }
     }
 }
@@ -84,7 +84,7 @@ public extension ButtonStyle where Self == TextButtonStyle {
 }
 
 public extension View {
-    /// Troca o texto do botão principal ou secundário pelo `Loader` e recusa toques enquanto a ação não termina.
+    /// Troca o texto do botão principal ou secundário pelo `BankLoader` e recusa toques enquanto a ação não termina.
     func buttonLoading(_ isLoading: Bool) -> some View {
         environment(\.isButtonLoading, isLoading)
             .disabled(isLoading)

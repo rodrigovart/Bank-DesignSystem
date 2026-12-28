@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Erro de uma ação, mostrado perto do que precisa ser corrigido.
-public struct InlineError: View {
+public struct BankInlineError: View {
     let message: String
 
     public init(message: String) {

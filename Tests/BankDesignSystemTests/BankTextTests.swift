@@ -61,7 +61,7 @@ final class BankTextTests: XCTestCase {
 
     func testParagraphIsNeverCut() throws {
         let text = String(repeating: "Uma frase comprida. ", count: 10)
-        XCTAssertGreaterThan(try size(Paragraph(text), width: 200, height: 40).height, 40)
+        XCTAssertGreaterThan(try size(BankParagraph(text), width: 200, height: 40).height, 40)
     }
 
     private func size(_ view: some View, width: CGFloat, height: CGFloat? = nil) throws -> CGSize {

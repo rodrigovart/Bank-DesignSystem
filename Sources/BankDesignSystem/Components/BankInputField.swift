@@ -4,7 +4,7 @@ import SwiftUI
 ///
 /// O teclado e o que acontece no fim da digitação vêm de fora, como em um `TextField`:
 /// `keyboardType`, `submitLabel`, `onSubmit` e `focused` funcionam aqui.
-public struct InputField: View {
+public struct BankInputField: View {
     let title: String
     @Binding var text: String
     let error: String?
@@ -49,7 +49,7 @@ public struct InputField: View {
                     .accessibilityHidden(true)
             }
             .overlay { shape.strokeBorder(borderColor, lineWidth: isFocused || error != nil ? 2 : 1) }
-            if let error { InlineError(message: error) }
+            if let error { BankInlineError(message: error) }
         }
     }
 
@@ -86,8 +86,8 @@ private extension View {
     @Previewable @State var text = ""
 
     VStack(spacing: Spacing.large) {
-        InputField("Nome", text: $text)
-        InputField("E-mail", text: .constant("ana@"), error: "Confira o e-mail.")
+        BankInputField("Nome", text: $text)
+        BankInputField("E-mail", text: .constant("ana@"), error: "Confira o e-mail.")
     }
     .padding()
     .background(Color.appBackground)
