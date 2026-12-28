@@ -7,6 +7,7 @@ enum CatalogPage: String, CaseIterable, Identifiable {
     case icons = "Ícones"
     case buttons = "Botões"
     case content = "Conteúdo"
+    case notices = "Avisos"
     case errors = "Erros"
 
     var id: Self { self }
@@ -15,6 +16,7 @@ enum CatalogPage: String, CaseIterable, Identifiable {
 struct CatalogView: View {
     @Binding var palette: ThemePalette
     @Binding var isDark: Bool
+    @State private var notice: Notice?
 
     var body: some View {
         NavigationStack {
@@ -46,12 +48,14 @@ struct CatalogView: View {
                         case .icons: IconsPage()
                         case .buttons: ButtonsPage()
                         case .content: ContentPage()
+                        case .notices: NoticesPage(notice: $notice)
                         case .errors: ErrorsPage()
                         }
                     }
                     .padding(Spacing.medium)
                 }
                 .appBackground()
+                .notice($notice)
                 .navigationTitle(page.rawValue)
                 .navigationBarTitleDisplayMode(.inline)
             }

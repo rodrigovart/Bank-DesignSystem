@@ -13,6 +13,7 @@ final class AccessibilityUITests: UITestCase {
     func testIcons() throws { try audit("Ícones") }
     func testButtons() throws { try audit("Botões") }
     func testContent() throws { try audit("Conteúdo") }
+    func testNotices() throws { try audit("Avisos") }
     func testErrors() throws { try audit("Erros") }
 
     private func audit(_ page: String) throws {

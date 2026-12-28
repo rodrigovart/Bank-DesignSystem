@@ -1,7 +1,7 @@
 import XCTest
 
 final class CatalogUITests: UITestCase {
-    private let pages = ["Cores", "Ícones", "Botões", "Conteúdo", "Erros"]
+    private let pages = ["Cores", "Ícones", "Botões", "Conteúdo", "Avisos", "Erros"]
 
     func testEveryPageInLightAndDark() {
         capturePages(suffix: "claro")
@@ -38,6 +38,23 @@ final class CatalogUITests: UITestCase {
         }
         XCTAssertTrue(app.staticTexts["Toques: 3"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Desativado"].isEnabled)
+    }
+
+    func testSuccessNoticeGoesAwayAndErrorWaits() {
+        openPage("Avisos")
+        app.buttons["Mostrar sucesso"].tap()
+        let success = app.buttons["Cartão bloqueado"]
+        XCTAssertTrue(success.waitForExistence(timeout: 5))
+        capture("aviso-sucesso")
+        XCTAssertTrue(success.waitForNonExistence(timeout: 10))
+
+        app.buttons["Mostrar erro"].tap()
+        let error = app.buttons["Não foi possível bloquear o cartão."]
+        XCTAssertTrue(error.waitForExistence(timeout: 5))
+        capture("aviso-erro")
+        XCTAssertFalse(error.waitForNonExistence(timeout: 6), "O aviso de erro sumiu sozinho")
+        error.tap()
+        XCTAssertTrue(error.waitForNonExistence(timeout: 5))
     }
 
     func testRetry() {

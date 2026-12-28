@@ -29,7 +29,7 @@ Text("Saldo")
 | Paletas | `ThemePalette`: verde, azul, roxo e laranja |
 | Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `IconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
-| Componentes | `PrimaryButtonStyle`, `QuickAction`, `DetailRow`, `InlineError`, `ErrorStateView` |
+| Componentes | `PrimaryButtonStyle`, `QuickAction`, `DetailRow`, `InlineError`, `ErrorStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
 
 ## Paletas
 
@@ -53,6 +53,19 @@ IconView(.success, size: 48)
 ```
 
 O nome diz o significado, e não o desenho. Ícone novo entra como `case` em `BankIcon`, o único lugar que conhece a biblioteca [Google-Material-Design-Icons-Swift](https://github.com/Vaberer/Google-Material-Design-Icons-Swift) (MIT; os desenhos são do Google, com licença Apache 2.0). Ela soma cerca de 3 MB ao app.
+
+## Avisos
+
+```swift
+@State private var notice: Notice?
+
+CardsView()
+    .notice($notice)
+
+notice = Notice(.success, "Cartão bloqueado")
+```
+
+O aviso de sucesso some sozinho. O de erro espera o toque. Os dois vibram e são lidos pelo VoiceOver.
 
 ## Catálogo
 
