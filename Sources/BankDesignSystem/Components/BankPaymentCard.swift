@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Frente de um cartão de crédito ou débito, na proporção de um cartão de verdade.
+/// Com letras muito grandes, o cartão perde a proporção e cresce com o texto.
 public struct BankPaymentCard: View {
     let brand: String
     let kind: String
@@ -8,6 +9,8 @@ public struct BankPaymentCard: View {
     let holderName: String
     let gradient: CardGradient
     let isBlocked: Bool
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// - Parameters:
     ///   - kind: o tipo, como "Físico" ou "Virtual".
@@ -29,15 +32,22 @@ public struct BankPaymentCard: View {
     }
 
     public var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize { tallCard } else { proportionalCard }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spokenText)
+    }
+
+    private var proportionalCard: some View {
         VStack(alignment: .leading) {
             HStack {
-                Text(verbatim: brand).font(.title3.bold())
+                brandName
                 Spacer()
                 BankText(kind, .label)
             }
             Spacer()
-            Text(verbatim: "•••• \(lastDigits)")
-                .font(.title3.monospaced())
+            number
             BankText(holderName, .caption, color: .white)
                 .lineLimit(1)
         }
@@ -45,12 +55,37 @@ public struct BankPaymentCard: View {
         .aspectRatio(1.586, contentMode: .fit)
         .saturation(isBlocked ? 0 : 1)
         .overlay {
-            if isBlocked { BankStatusTag("Bloqueado", icon: .locked) }
+            if isBlocked { blockedTag }
         }
-        // O cartão não cresce com o texto: maior que isto, as linhas não cabem na proporção.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenText)
+    }
+
+    private var tallCard: some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            brandName
+            BankText(kind, .label)
+            // Por cima, o selo cobriria os números.
+            if isBlocked { blockedTag }
+            number
+            BankText(holderName, .caption, color: .white)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .gradientCard(gradient)
+        .saturation(isBlocked ? 0 : 1)
+    }
+
+    private var brandName: some View {
+        Text(verbatim: brand).font(.title3.bold())
+    }
+
+    private var number: some View {
+        Text(verbatim: "•••• \(lastDigits)")
+            .font(.title3.monospaced())
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+    }
+
+    private var blockedTag: some View {
+        BankStatusTag("Bloqueado", icon: .locked)
     }
 
     var spokenText: String {

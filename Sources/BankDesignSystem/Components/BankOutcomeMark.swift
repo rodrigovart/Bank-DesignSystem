@@ -3,12 +3,12 @@ import SwiftUI
 /// Marca grande de resultado, para o topo de um comprovante ou de uma tela final.
 /// É decorativa: ponha ao lado um texto com o resultado, que é o que o VoiceOver lê.
 public struct BankOutcomeMark: View {
-    let outcome: Outcome
+    let outcome: BankOutcome
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasAppeared = false
 
-    public init(_ outcome: Outcome) {
+    public init(_ outcome: BankOutcome) {
         self.outcome = outcome
     }
 

@@ -6,7 +6,7 @@ import XCTest
 final class BankOutcomeMarkTests: XCTestCase {
     /// O comprovante do Pix vira imagem sem aparecer na tela. A marca não pode sair no meio da animação.
     func testImageOfTheMarkHasTheFinalSize() throws {
-        for outcome in [Outcome.success, .failure] {
+        for outcome in [BankOutcome.success, .failure] {
             let mark = try png(BankOutcomeMark(outcome))
             let still = try png(BankIconView(outcome.icon, size: 64, relativeTo: .largeTitle).foregroundStyle(outcome.color))
             XCTAssertEqual(mark, still, "\(outcome)")

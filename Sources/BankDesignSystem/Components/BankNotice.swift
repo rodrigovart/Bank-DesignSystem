@@ -4,10 +4,10 @@ import SwiftUI
 public struct BankNotice: Identifiable, Equatable, Sendable {
     /// Dois avisos iguais em sequência são dois avisos: o segundo recomeça a contagem.
     public let id = UUID()
-    public let outcome: Outcome
+    public let outcome: BankOutcome
     public let message: String
 
-    public init(_ outcome: Outcome, _ message: String) {
+    public init(_ outcome: BankOutcome, _ message: String) {
         self.outcome = outcome
         self.message = message
     }
