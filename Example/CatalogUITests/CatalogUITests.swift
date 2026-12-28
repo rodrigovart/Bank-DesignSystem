@@ -34,6 +34,8 @@ final class CatalogUITests: UITestCase {
     func testButtons() {
         openPage("Botões")
         for button in ["Continuar", "Compartilhar", "Ver todas", "Ajustes", "Destaque", "Comum"] {
+            // Em telas baixas, a barra cobre o fim da página, e o toque cairia nela.
+            for _ in 0..<3 where app.buttons[button].frame.maxY > app.buttons["Ação fixa"].frame.minY { app.swipeUp() }
             app.buttons[button].tap()
         }
         XCTAssertTrue(app.staticTexts["Toques: 6"].waitForExistence(timeout: 5))
