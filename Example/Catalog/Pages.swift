@@ -175,15 +175,34 @@ struct ContentPage: View {
 struct NoticesPage: View {
     @Binding var notice: Notice?
 
+    // TEMPORÁRIO: variantes da investigação do `testNotices`. Sai antes da revisão.
+    private let variant = UserDefaults.standard.string(forKey: "variant") ?? "controle"
+
     var body: some View {
         HStack(spacing: Spacing.large) {
-            Loader()
-            OutcomeMark(.success)
-            OutcomeMark(.failure)
+            switch variant {
+            case "sem-loader": Color.clear.frame(width: 24, height: 24)
+            case "loader-escondido": Loader().accessibilityHidden(true)
+            default: Loader()
+            }
+            if variant == "sem-marcas" {
+                Color.clear.frame(width: 64, height: 64)
+            } else {
+                OutcomeMark(.success)
+                OutcomeMark(.failure)
+            }
         }
         .surfaceCard()
-        LoadingStateView()
+        if variant == "sem-loader" {
+            VStack(spacing: Spacing.medium) {
+                Color.clear.frame(width: 40, height: 40)
+                Text("Carregando").font(.subheadline).foregroundStyle(Color.textSecondary)
+            }
             .frame(maxWidth: .infinity)
+        } else {
+            LoadingStateView()
+                .frame(maxWidth: .infinity)
+        }
         Button("Mostrar sucesso") { notice = Notice(.success, "Cartão bloqueado") }
             .buttonStyle(.primary)
         Button("Mostrar erro") { notice = Notice(.failure, "Não foi possível bloquear o cartão.") }
