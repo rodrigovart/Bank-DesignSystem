@@ -3,6 +3,7 @@ name: Segurança
 # Auditoria do pacote inteiro pelo OWASP Mobile Top 10, com o código-fonte e o CodeQL.
 # O catálogo não tem dados, login nem rede: atacar o app compilado ou rodando fica com o Bank,
 # que usa estes componentes de verdade.
+# O agente e as instruções dele vêm do Bank-Agents, no commit fixado abaixo, e não do código do PR.
 # Achado confirmado vira issue com a label `security`. Nunca trava o merge.
 #
 # Roda toda segunda-feira sobre a `develop`, ou à mão em Actions. Em um PR, ponha a label
@@ -22,198 +23,15 @@ concurrency:
   group: security-${{ github.event.pull_request.number || 'package' }}${{ github.event_name == 'pull_request' && github.event.label.name != 'auditoria' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
-env:
-  # O agendamento usa o arquivo da `master`, mas o que importa auditar é o código em desenvolvimento.
-  # Nos outros casos, o commit do evento: com a branch, um push no meio faria cada job ler um código.
-  AUDITED_REF: ${{ github.event_name == 'schedule' && 'develop' || github.sha }}
-
 jobs:
-  white-box:
-    name: White box
-    # Um PR de fork não recebe os segredos.
-    if: >-
-      github.event_name != 'pull_request' ||
-      (github.event.label.name == 'auditoria' && github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ env.AUDITED_REF }}
-          persist-credentials: false
-
-      # `upload: never`: os alertas passam pela conferência e viram issue, em vez de ir para a aba Security.
-      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        continue-on-error: true
-        with:
-          languages: actions
-      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        continue-on-error: true
-        with:
-          upload: never
-          output: codeql
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: codeql-actions
-          path: codeql
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Analisar com o código
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: |
-          cat .github/security/white-box.md .github/security/top10.md > "$RUNNER_TEMP/prompt.md"
-          .github/security/run-agent.sh "$RUNNER_TEMP/prompt.md" .github/security/analysis.schema.json white-box.json
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: white-box
-          path: white-box.json
-          retention-days: 7
-
-  codeql-swift:
-    name: CodeQL do Swift
-    if: >-
-      github.event_name != 'pull_request' ||
-      (github.event.label.name == 'auditoria' && github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: macos-15
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ env.AUDITED_REF }}
-          persist-credentials: false
-
-      - uses: ./.github/actions/install-xcodegen
-      - name: Gerar o projeto
-        working-directory: Example
-        run: xcodegen generate
-
-      # O CodeQL acompanha a compilação. Se ele falhar, a conferência avisa que faltou.
-      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        continue-on-error: true
-        with:
-          languages: swift
-          build-mode: manual
-
-      - name: Compilar
-        run: |
-          set -o pipefail
-          xcodebuild build -project Example/Example.xcodeproj -scheme Catalog \
-            -destination 'generic/platform=iOS' -derivedDataPath build \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | xcbeautify
-
-      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        continue-on-error: true
-        with:
-          upload: never
-          output: codeql
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: ${{ !cancelled() }}
-        with:
-          name: codeql-swift
-          path: codeql
-          if-no-files-found: ignore
-          retention-days: 7
-
-  triage:
-    name: Conferir os achados
-    needs: [white-box, codeql-swift]
-    # O CodeQL que falhou não derruba a análise.
-    if: ${{ !cancelled() && needs.white-box.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      issues: read
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ env.AUDITED_REF }}
-          persist-credentials: false
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          path: artifacts
-
-      - name: Reunir o material
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -o pipefail
-          mkdir -p .security/codeql
-          cp artifacts/white-box/white-box.json .security/
-          for language in actions swift; do
-            cp -R "artifacts/codeql-$language" .security/codeql/ || echo "CodeQL de $language" >> .security/missing.txt
-          done
-          rm -rf artifacts
-          # Inclui as fechadas e deixa de fora a issue que só guarda o resultado da auditoria.
-          gh api --paginate "repos/$REPO/issues?labels=security&state=all&per_page=100" \
-            --jq '.[] | select(.pull_request == null and ((.body // "") | startswith("<!-- auditoria -->") | not)) | {number, state, title, body}' \
-            | jq -s . > .security/issues.json
-
-      - name: Conferir
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: |
-          cat .github/security/triage.md .github/security/top10.md > "$RUNNER_TEMP/prompt.md"
-          .github/security/run-agent.sh "$RUNNER_TEMP/prompt.md" .github/security/triage.schema.json triage.json
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: triage
-          path: triage.json
-          retention-days: 7
-
-  # O único job que escreve no repositório não roda agente nenhum.
-  publish:
-    name: Publicar
-    needs: triage
-    if: ${{ !cancelled() && needs.triage.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  audit:
+    name: Auditoria
     permissions:
       contents: read
       issues: write
       pull-requests: write
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ env.AUDITED_REF }}
-          persist-credentials: false
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: triage
-
-      - name: Publicar
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 .github/security/publish.py triage.json
-
-  # Fora do `publish`, para a label sair mesmo quando a auditoria falha.
-  remove-label:
-    name: Tirar a label
-    needs: [white-box, publish]
-    if: ${{ !cancelled() && github.event.label.name == 'auditoria' && needs.white-box.result != 'skipped' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      pull-requests: write
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          LABEL: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/auditoria
-        # Alguém pode já ter tirado a label. Outro erro aparece: com ela no PR, não dá para rodar de novo.
-        run: |
-          error=$(gh api -X DELETE "$LABEL" 2>&1 > /dev/null) || [[ "$error" == *"HTTP 404"* ]] || {
-            echo "::error::A label continua no PR: $error"
-            exit 1
-          }
+    uses: rodrigovart/Bank-Agents/.github/workflows/security.yml@4b71fc3600e8aa097933f4063b873f4414eb06f8 # 0.1.0
+    with:
+      project: design-system
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
