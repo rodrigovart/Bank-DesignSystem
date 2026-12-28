@@ -10,6 +10,7 @@ final class AccessibilityUITests: UITestCase {
     }
 
     func testColors() throws { try audit("Cores") }
+    func testIcons() throws { try audit("Ícones") }
     func testButtons() throws { try audit("Botões") }
     func testContent() throws { try audit("Conteúdo") }
     func testErrors() throws { try audit("Erros") }
@@ -18,6 +19,10 @@ final class AccessibilityUITests: UITestCase {
         openPage(page)
         // Contraste fica com o `ColorContrastTests`, que mede a cor exata. Letra grande fica com
         // `testEveryPageWithTheLargestText`: na auditoria, o que sai da tela não pode ser medido.
-        try app.performAccessibilityAudit(for: .all.subtracting([.dynamicType, .contrast]))
+        try app.performAccessibilityAudit(for: .all.subtracting([.dynamicType, .contrast])) { issue in
+            // A mensagem do sistema não diz qual elemento falhou.
+            XCTFail("\(issue.compactDescription) em '\(issue.element?.label ?? "elemento desconhecido")'")
+            return true
+        }
     }
 }

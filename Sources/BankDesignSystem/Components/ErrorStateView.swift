@@ -12,7 +12,11 @@ public struct ErrorStateView: View {
 
     public var body: some View {
         ContentUnavailableView {
-            Label("Algo deu errado", systemImage: "wifi.exclamationmark")
+            Label {
+                Text("Algo deu errado")
+            } icon: {
+                IconView(.offline, size: 48, relativeTo: .largeTitle)
+            }
         } description: {
             Text(message)
         } actions: {
