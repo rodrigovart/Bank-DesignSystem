@@ -95,6 +95,8 @@ public struct StatusTag: View {
             .padding(.horizontal, Spacing.medium)
             .padding(.vertical, Spacing.small)
             .background(Color.scrim, in: Capsule())
+            // Um selo é curto e fica sobre outra coisa: maior que isto, a palavra se parte ao meio.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
