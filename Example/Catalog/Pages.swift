@@ -80,12 +80,18 @@ struct ButtonsPage: View {
             .disabled(true)
         Button { taps += 1 } label: { Label("Compartilhar", icon: .share) }
             .buttonStyle(.secondary)
+        Button("Compartilhando") { taps += 1 }
+            .buttonStyle(.secondary)
+            .buttonLoading(true)
         Button("Secundário desativado") { taps += 1 }
             .buttonStyle(.secondary)
             .disabled(true)
         HStack {
             Button("Ver todas") { taps += 1 }
                 .buttonStyle(.text)
+            Button("Texto desativado") { taps += 1 }
+                .buttonStyle(.text)
+                .disabled(true)
             Spacer()
             Button { taps += 1 } label: { TappableIcon("Ajustes", icon: .settings) }
         }

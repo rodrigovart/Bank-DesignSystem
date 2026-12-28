@@ -37,13 +37,15 @@ final class CatalogUITests: UITestCase {
             app.buttons[button].tap()
         }
         XCTAssertTrue(app.staticTexts["Toques: 6"].waitForExistence(timeout: 5))
-        for button in ["Enviando", "Desativado", "Secundário desativado"] {
+        for button in ["Enviando", "Desativado", "Compartilhando", "Secundário desativado", "Texto desativado"] {
             XCTAssertFalse(app.buttons[button].isEnabled, button)
         }
         app.buttons["Ação fixa"].tap()
         XCTAssertTrue(app.buttons["O aviso fica acima da ação fixa"].waitForExistence(timeout: 5))
         capture("aviso-acima-da-acao-fixa")
-        XCTAssertEqual(app.buttons["Enviando"].value as? String, "Carregando")
+        for button in ["Enviando", "Compartilhando"] {
+            XCTAssertEqual(app.buttons[button].value as? String, "Carregando", button)
+        }
     }
 
     func testSuccessNoticeGoesAwayAndErrorWaits() {
