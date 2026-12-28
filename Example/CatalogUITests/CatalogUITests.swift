@@ -1,7 +1,7 @@
 import XCTest
 
 final class CatalogUITests: UITestCase {
-    private let pages = ["Cores", "Ícones", "Botões", "Conteúdo", "Avisos", "Erros"]
+    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Listas", "Conteúdo", "Avisos", "Erros"]
 
     func testEveryPageInLightAndDark() {
         capturePages(suffix: "claro")
@@ -33,11 +33,74 @@ final class CatalogUITests: UITestCase {
 
     func testButtons() {
         openPage("Botões")
-        for button in ["Continuar", "Destaque", "Comum"] {
+        for button in ["Continuar", "Compartilhar", "Ver todas", "Ajustes", "Destaque", "Comum"] {
+            // Em telas baixas, a barra cobre o fim da página, e o toque cairia nela.
+            for _ in 0..<3 where app.buttons[button].frame.maxY > app.buttons["Ação fixa"].frame.minY { app.swipeUp() }
             app.buttons[button].tap()
         }
-        XCTAssertTrue(app.staticTexts["Toques: 3"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Desativado"].isEnabled)
+        XCTAssertTrue(app.staticTexts["Toques: 6"].waitForExistence(timeout: 5))
+        for button in ["Enviando", "Desativado", "Compartilhando", "Secundário desativado", "Texto desativado"] {
+            XCTAssertFalse(app.buttons[button].isEnabled, button)
+        }
+        app.buttons["Ação fixa"].tap()
+        XCTAssertTrue(app.buttons["O aviso fica acima da ação fixa"].waitForExistence(timeout: 5))
+        capture("aviso-acima-da-acao-fixa")
+        for button in ["Enviando", "Compartilhando"] {
+            XCTAssertEqual(app.buttons[button].value as? String, "Carregando", button)
+        }
+    }
+
+    func testCardAction() {
+        openPage("Cards")
+        app.buttons["Ver todas"].tap()
+        XCTAssertTrue(app.staticTexts["Toques: 1"].waitForExistence(timeout: 5))
+    }
+
+    func testFieldShowsTheErrorUntilItIsFixed() {
+        openPage("Campos")
+        XCTAssertTrue(app.staticTexts["Confira o e-mail."].waitForExistence(timeout: 5))
+        app.textFields["E-mail"].tap()
+        app.textFields["E-mail"].typeText("exemplo.com")
+        XCTAssertTrue(app.staticTexts["Confira o e-mail."].waitForNonExistence(timeout: 5))
+
+        app.textFields["Nome"].tap()
+        app.textFields["Nome"].typeText("Ana")
+        XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
+        capture("campo-com-foco")
+    }
+
+    func testSkeletonOnlySaysThatItIsLoading() {
+        openPage("Listas")
+        let row = NSPredicate(format: "label CONTAINS %@", "Mercado")
+        XCTAssertTrue(app.descendants(matching: .any).matching(row).firstMatch.waitForExistence(timeout: 5))
+        let fake = NSPredicate(format: "label CONTAINS %@", "de mentira")
+        XCTAssertEqual(app.descendants(matching: .any).matching(fake).count, 0)
+        let loading = NSPredicate(format: "label == %@", "Carregando")
+        XCTAssertEqual(app.descendants(matching: .any).matching(loading).count, 1)
+    }
+
+    func testScreenCanFocusTheField() {
+        openPage("Campos")
+        app.buttons["Preencher o nome"].tap()
+        // Sem o foco, `typeText` falha.
+        app.textFields["Nome"].typeText("Ana")
+        XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
+    }
+
+    func testTappingThePaddingOpensTheKeyboard() {
+        openPage("Campos")
+        // O botão fica 16 pt abaixo do campo: 22 pt acima dele é a folga embaixo do texto.
+        let button = app.buttons["Preencher o nome"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -22)).tap()
+        app.textFields["Nome"].typeText("Ana")
+        XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
+    }
+
+    func testVoiceOverReadsTheHighlightedValueWithItsName() {
+        openPage("Textos")
+        let both = NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", "Total", "R$ 1.234,56")
+        XCTAssertTrue(app.descendants(matching: .any).matching(both).firstMatch.waitForExistence(timeout: 5))
     }
 
     func testSuccessNoticeGoesAwayAndErrorWaits() {
@@ -57,10 +120,18 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(error.waitForNonExistence(timeout: 5))
     }
 
-    func testRetry() {
+    func testDoubleTapRetriesOnlyOnce() {
         openPage("Erros")
-        app.buttons["Tentar novamente"].tap()
+        let retry = app.buttons["Tentar novamente"]
+        retry.doubleTap()
         XCTAssertTrue(app.staticTexts["Tentativas: 1"].waitForExistence(timeout: 5))
+        capture("tentando-de-novo")
+
+        // Quando a tentativa termina, dá para tentar outra vez.
+        let isEnabled = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: retry)
+        wait(for: [isEnabled], timeout: 10)
+        retry.tap()
+        XCTAssertTrue(app.staticTexts["Tentativas: 2"].waitForExistence(timeout: 5))
     }
 
     private func capturePages(suffix: String) {

@@ -5,6 +5,8 @@ public struct ErrorStateView: View {
     let message: String
     let retry: () async -> Void
 
+    @State private var isRetrying = false
+
     public init(message: String, retry: @escaping () async -> Void) {
         self.message = message
         self.retry = retry
@@ -18,11 +20,23 @@ public struct ErrorStateView: View {
                 IconView(.offline, size: 48, relativeTo: .largeTitle)
             }
         } description: {
-            Text(message)
+            // O cinza do sistema tem pouco contraste neste fundo.
+            Text(message).foregroundStyle(Color.textSecondary)
         } actions: {
-            // A ação do botão é síncrona, por isso a `Task`.
-            Button("Tentar novamente") { Task { await retry() } }
-                .buttonStyle(.borderedProminent)
+            Button("Tentar novamente", action: startRetry)
+                .buttonStyle(.secondary)
+                .buttonLoading(isRetrying)
+        }
+    }
+
+    /// Dois toques seguidos rodam a ação uma vez só: o segundo pode chegar antes de o botão ser desativado.
+    private func startRetry() {
+        guard !isRetrying else { return }
+        isRetrying = true
+        // Solta de propósito: a nova tentativa costuma tirar esta view da tela, e com `.task` seria cancelada.
+        Task {
+            await retry()
+            isRetrying = false
         }
     }
 }

@@ -25,6 +25,9 @@ public extension ShapeStyle where Self == Color {
         ))
     }
 
+    /// Fundo suave atrás de um ícone em `brandPrimary`.
+    static var brandTint: Color { brandPrimary.opacity(0.12) }
+
     static var appBackground: Color {
         Color(PaletteColor(
             green: Shade(light: 0xF3F7F5, dark: 0x0B1210),
@@ -73,6 +76,9 @@ public extension ShapeStyle where Self == Color {
     // Iguais em todas as paletas: a cor carrega o significado.
     static var income: Color { Color(Shade(light: 0x0A7A4F, dark: 0x4ADE9C)) }
     static var danger: Color { Color(Shade(light: 0xB3261E, dark: 0xFF9A90)) }
+
+    /// Fundo de um texto branco sobre uma imagem ou um card de qualquer cor.
+    static var scrim: Color { .black.opacity(0.75) }
 
     static var virtualCardStart: Color { Color(Shade(light: 0x2B3A55, dark: 0x2B3A55)) }
     static var virtualCardEnd: Color { Color(Shade(light: 0x121A2B, dark: 0x121A2B)) }

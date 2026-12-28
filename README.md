@@ -10,7 +10,7 @@ No Xcode, em *File > Add Package Dependencies*, use `https://github.com/rodrigov
 packages:
   BankDesignSystem:
     url: https://github.com/rodrigovart/Bank-DesignSystem
-    from: 0.1.0
+    from: 0.2.0
 ```
 
 ```swift
@@ -29,7 +29,12 @@ Text("Saldo")
 | Paletas | `ThemePalette`: verde, azul, roxo e laranja |
 | Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `IconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
-| Componentes | `PrimaryButtonStyle`, `QuickAction`, `DetailRow`, `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
+| Textos | `textRole(_:)`, com seis papéis, `Paragraph` e `HighlightedValue` |
+| Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `QuickAction`, `TappableIcon` e `bottomBar` |
+| Cards | `Card`, `surfaceCard()` e `gradientCard(_:)` |
+| Campos | `InputField` |
+| Listas | `ListRow`, `IconBadge`, `DetailRow`, `StatusTag` e `skeleton()` |
+| Componentes | `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
 
 ## Paletas
 
@@ -54,6 +59,62 @@ IconView(.success, size: 48)
 
 O nome diz o significado, e não o desenho. Ícone novo entra como `case` em `BankIcon`, o único lugar que conhece a biblioteca [Google-Material-Design-Icons-Swift](https://github.com/Vaberer/Google-Material-Design-Icons-Swift) (MIT; os desenhos são do Google, com licença Apache 2.0). Ela soma cerca de 3 MB ao app.
 
+## Textos
+
+```swift
+Text("Qual é o valor?").textRole(.title)
+Paragraph("Digite um CPF, celular, e-mail ou chave aleatória.")
+```
+
+| Papel | Para quê |
+|---|---|
+| `amount` | Valor em destaque. Fica em uma linha e encolhe para caber |
+| `title` | Pergunta ou nome no topo da tela |
+| `heading` | Nome de seção ou de card |
+| `body` | Texto comum |
+| `detail` | Apoio, como o nome acima de um valor |
+| `caption` | Nota no fim de um bloco |
+
+`title` e `heading` já são títulos para o VoiceOver.
+
+## Botões
+
+```swift
+Button("Enviar") { send() }
+    .buttonStyle(.primary)
+    .buttonLoading(isSending)
+```
+
+Use `.primary` uma vez por tela, `.secondary` para o que acompanha a ação principal e `.text` dentro de um bloco. `buttonLoading` mostra a espera no `.primary` e no `.secondary`, recusa toques e avisa o VoiceOver. A trava contra dois envios continua sendo de quem faz a ação.
+
+Para deixar a ação sempre à vista, embaixo da tela:
+
+```swift
+ScrollView { content }
+    .bottomBar { Button("Continuar") { next() }.buttonStyle(.primary) }
+```
+
+## Cards e campos
+
+```swift
+Card("Últimos itens", action: CardAction("Ver todos") { showAll() }) {
+    DetailRow(label: "Nome", value: "Valor")
+}
+
+InputField("E-mail", text: $email, error: emailError)
+    .keyboardType(.emailAddress)
+```
+
+`Card` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela, como o saldo.
+
+## Listas
+
+```swift
+ListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
+```
+
+Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
+
 ## Avisos
 
 ```swift
@@ -69,7 +130,7 @@ O aviso de sucesso some sozinho. O de erro espera o toque. Os dois vibram e são
 
 ## Catálogo
 
-`Example/` tem um app que mostra todos os componentes, com troca de paleta e de modo. Precisa de Xcode 16+ e XcodeGen (`brew install xcodegen`):
+`Example/` tem um app que mostra todas as cores, os ícones e os componentes, cada um em todos os estados, com troca de paleta e de modo. Precisa de Xcode 16+ e XcodeGen (`brew install xcodegen`):
 
 ```bash
 cd Example

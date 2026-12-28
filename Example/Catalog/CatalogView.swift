@@ -5,7 +5,11 @@ import SwiftUI
 enum CatalogPage: String, CaseIterable, Identifiable {
     case colors = "Cores"
     case icons = "Ícones"
+    case texts = "Textos"
     case buttons = "Botões"
+    case cards = "Cards"
+    case fields = "Campos"
+    case lists = "Listas"
     case content = "Conteúdo"
     case notices = "Avisos"
     case errors = "Erros"
@@ -41,24 +45,42 @@ struct CatalogView: View {
             .appBackground()
             .navigationTitle("Catálogo")
             .navigationDestination(for: CatalogPage.self) { page in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Spacing.medium) {
-                        switch page {
-                        case .colors: ColorsPage()
-                        case .icons: IconsPage()
-                        case .buttons: ButtonsPage()
-                        case .content: ContentPage()
-                        case .notices: NoticesPage(notice: $notice)
-                        case .errors: ErrorsPage()
-                        }
-                    }
-                    .padding(Spacing.medium)
-                }
-                .appBackground()
-                .notice($notice)
-                .navigationTitle(page.rawValue)
-                .navigationBarTitleDisplayMode(.inline)
+                content(of: page)
+                    .navigationTitle(page.rawValue)
+                    .navigationBarTitleDisplayMode(.inline)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func content(of page: CatalogPage) -> some View {
+        let content = ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                switch page {
+                case .colors: ColorsPage()
+                case .icons: IconsPage()
+                case .texts: TextsPage()
+                case .buttons: ButtonsPage()
+                case .cards: CardsPage()
+                case .fields: FieldsPage()
+                case .lists: ListsPage()
+                case .content: ContentPage()
+                case .notices: NoticesPage(notice: $notice)
+                case .errors: ErrorsPage()
+                }
+            }
+            .padding(Spacing.medium)
+        }
+        .appBackground()
+        .notice($notice)
+
+        if page == .buttons {
+            content.bottomBar {
+                Button("Ação fixa") { notice = Notice(.success, "O aviso fica acima da ação fixa") }
+                    .buttonStyle(.primary)
+            }
+        } else {
+            content
         }
     }
 }
