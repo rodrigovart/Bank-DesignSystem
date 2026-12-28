@@ -2,23 +2,23 @@ import XCTest
 
 /// Base dos testes de interface: abre o catálogo e guarda capturas de tela.
 /// O QA publica as capturas no PR.
+@MainActor
 class UITestCase: XCTestCase {
     private(set) var app: XCUIApplication!
 
-    override func setUp() {
-        super.setUp()
+    // Sem `super`: a versão do `XCTestCase` é vazia, e o Xcode do CI recusa a chamada a partir do `MainActor`.
+    override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(pt-BR)", "-AppleLocale", "pt_BR"]
         app.launch()
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         // Aqui `hasSucceeded` ainda é falso até em teste que passou: só a contagem vale.
         if let testRun, testRun.totalFailureCount > 0 {
             capture("falha")
         }
-        super.tearDown()
     }
 
     func openPage(_ page: String) {

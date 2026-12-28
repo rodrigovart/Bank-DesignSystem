@@ -1,8 +1,10 @@
 # BankDesignSystem
 
-Cores, espaçamentos e componentes SwiftUI do [Bank](https://github.com/rodrigovart/Bank), para iOS 17+. O pacote não conhece o app: os componentes recebem dados prontos.
+Cores, espaçamentos e componentes SwiftUI do [Bank](https://github.com/rodrigovart/Bank), em Swift 6, para iOS 17+. O pacote não conhece o app: os componentes recebem dados prontos.
 
 ## Como usar
+
+O pacote pede o Xcode 16 ou mais novo. No Xcode 15, use a versão `0.2.0`.
 
 No Xcode, em *File > Add Package Dependencies*, use `https://github.com/rodrigovart/Bank-DesignSystem`. No XcodeGen:
 
@@ -10,7 +12,7 @@ No Xcode, em *File > Add Package Dependencies*, use `https://github.com/rodrigov
 packages:
   BankDesignSystem:
     url: https://github.com/rodrigovart/Bank-DesignSystem
-    from: 0.2.0
+    from: 0.3.0
 ```
 
 ```swift

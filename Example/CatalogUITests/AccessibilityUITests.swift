@@ -3,8 +3,8 @@ import XCTest
 /// Auditoria de acessibilidade do sistema em cada página: área de toque, textos cortados e
 /// elementos sem descrição. Cada página tem seu teste porque a auditoria muda o tamanho da letra.
 final class AccessibilityUITests: UITestCase {
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         // Uma auditoria aponta todos os problemas da página de uma vez.
         continueAfterFailure = true
     }
