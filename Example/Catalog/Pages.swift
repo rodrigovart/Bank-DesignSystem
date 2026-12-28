@@ -263,6 +263,8 @@ struct SheetsPage: View {
     @State private var isMessageShown = false
     @State private var isChoiceShown = false
     @State private var isStepShown = false
+    @State private var stepNotice: BankNotice?
+    @State private var isStepWorking = false
     @State private var choice = "Conta"
 
     var body: some View {
@@ -289,9 +291,18 @@ struct SheetsPage: View {
         Button("Abrir etapa") { isStepShown = true }
             .buttonStyle(.secondary)
             .sheet(isPresented: $isStepShown) {
-                BankStepLayout(buttonTitle: "Continuar", action: { isStepShown = false }) {
+                BankStepLayout(
+                    buttonTitle: "Continuar",
+                    isWorking: isStepWorking,
+                    notice: $stepNotice,
+                    action: { isStepShown = false }
+                ) {
                     BankText("Qual é o valor?", .title)
-                    BankParagraph("O botão fica sempre à vista, embaixo.")
+                    Button("Avisar") { stepNotice = BankNotice(.failure, "O aviso fica acima do botão") }
+                        .buttonStyle(.secondary)
+                    BankToggle("Trabalhando", isOn: $isStepWorking)
+                    // Mais alto que a tela, para mostrar que o botão não rola junto.
+                    ForEach(1..<20) { BankDetailRow(label: "Linha", value: "\($0)") }
                 }
             }
         BankCover("Bank")

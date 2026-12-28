@@ -160,7 +160,17 @@ final class CatalogUITests: UITestCase {
         app.buttons["Abrir etapa"].tap()
         let action = app.buttons["Continuar"]
         XCTAssertTrue(action.waitForExistence(timeout: 5))
+        let position = action.frame.maxY
+        app.buttons["Avisar"].tap()
+        let notice = app.buttons["O aviso fica acima do botão"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(notice.frame.maxY, action.frame.minY)
         capture("etapa")
+        notice.tap()
+
+        app.swipeUp()
+        XCTAssertTrue(action.isHittable)
+        XCTAssertEqual(action.frame.maxY, position, accuracy: 1)
         action.tap()
         XCTAssertTrue(action.waitForNonExistence(timeout: 5))
     }

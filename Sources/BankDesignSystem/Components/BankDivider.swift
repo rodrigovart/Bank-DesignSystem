@@ -6,7 +6,7 @@ public struct BankDivider: View {
 
     public var body: some View {
         Rectangle()
-            .fill(Color.textSecondary.opacity(0.2))
+            .fill(Color.track)
             .frame(height: 1)
             .accessibilityHidden(true)
     }
