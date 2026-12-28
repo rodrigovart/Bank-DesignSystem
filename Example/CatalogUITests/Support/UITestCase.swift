@@ -6,8 +6,8 @@ import XCTest
 class UITestCase: XCTestCase {
     private(set) var app: XCUIApplication!
 
+    // Sem `super`: a versão do `XCTestCase` é vazia, e o Xcode do CI recusa a chamada a partir do `MainActor`.
     override func setUp() async throws {
-        try await super.setUp()
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(pt-BR)", "-AppleLocale", "pt_BR"]
@@ -19,7 +19,6 @@ class UITestCase: XCTestCase {
         if let testRun, testRun.totalFailureCount > 0 {
             capture("falha")
         }
-        try await super.tearDown()
     }
 
     func openPage(_ page: String) {
