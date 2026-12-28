@@ -44,9 +44,7 @@ public struct LoadingStateView: View {
         VStack(spacing: Spacing.medium) {
             Loader(size: 40)
                 .accessibilityHidden(true)
-            Text(message)
-                .font(.subheadline)
-                .foregroundStyle(Color.textSecondary)
+            BankText(message, .detail)
         }
     }
 }

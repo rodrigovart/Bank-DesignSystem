@@ -40,7 +40,7 @@ public struct TextButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.medium))
+            .font(TextRole.label.font)
             .foregroundStyle(isEnabled ? Color.brandPrimary : Color.textSecondary)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
@@ -58,7 +58,7 @@ private struct WideButtonLabel: View {
 
     var body: some View {
         configuration.label
-            .font(.headline)
+            .font(TextRole.heading.font)
             .multilineTextAlignment(.center)
             // Transparente em vez de escondido: o botão mantém o tamanho e o nome para o VoiceOver.
             .foregroundStyle(isLoading ? Color.clear : color)
