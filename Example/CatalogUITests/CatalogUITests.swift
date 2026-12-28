@@ -1,7 +1,7 @@
 import XCTest
 
 final class CatalogUITests: UITestCase {
-    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Controles", "Listas", "Gráficos", "Conteúdo", "Avisos", "Erros"]
+    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Controles", "Listas", "Gráficos", "Conteúdo", "Folhas", "Avisos", "Erros"]
 
     func testEveryPageInLightAndDark() {
         capturePages(suffix: "claro")
@@ -128,6 +128,35 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["18 parcelas"].waitForExistence(timeout: 5))
         XCTAssertFalse(increase.isEnabled)
         XCTAssertTrue(app.buttons["Diminuir"].isEnabled)
+    }
+
+    func testBottomSheetOpensAndCloses() {
+        openPage("Folhas")
+        app.buttons["Abrir recado"].tap()
+        let close = app.buttons["Entendi"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        capture("folha-recado")
+        // A folha tem a altura do conteúdo: com a metade da tela, sobraria um vazio embaixo do botão.
+        XCTAssertLessThan(app.frame.maxY - close.frame.maxY, 80)
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+
+        app.buttons["Abrir escolha"].tap()
+        let option = app.buttons["Dinheiro"]
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        capture("folha-escolha")
+        option.tap()
+        XCTAssertTrue(app.staticTexts["Escolha: Dinheiro"].waitForExistence(timeout: 5))
+    }
+
+    func testStepKeepsTheActionInSight() {
+        openPage("Folhas")
+        app.buttons["Abrir etapa"].tap()
+        let action = app.buttons["Continuar"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        capture("etapa")
+        action.tap()
+        XCTAssertTrue(action.waitForNonExistence(timeout: 5))
     }
 
     func testSkeletonOnlySaysThatItIsLoading() {

@@ -10,6 +10,7 @@ public enum Spacing {
 public enum Radius {
     public static let control: CGFloat = 14
     public static let card: CGFloat = 20
+    static let sheet: CGFloat = 28
 }
 
 public extension View {

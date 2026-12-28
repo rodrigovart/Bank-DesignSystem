@@ -256,6 +256,47 @@ struct ChartsPage: View {
     }
 }
 
+struct SheetsPage: View {
+    @State private var isMessageShown = false
+    @State private var isChoiceShown = false
+    @State private var isStepShown = false
+    @State private var choice = "Conta"
+
+    var body: some View {
+        Button("Abrir recado") { isMessageShown = true }
+            .buttonStyle(.primary)
+            .bottomSheet(isPresented: $isMessageShown) {
+                BankBottomSheet("Em desenvolvimento", icon: .chart, message: "Esta área chega em uma próxima versão.") {
+                    Button("Entendi") { isMessageShown = false }.buttonStyle(.primary)
+                }
+            }
+        Button("Abrir escolha") { isChoiceShown = true }
+            .buttonStyle(.secondary)
+            .bottomSheet(isPresented: $isChoiceShown) {
+                BankBottomSheet("De onde sai?") {
+                    ForEach(["Conta", "Cartão", "Dinheiro"], id: \.self) { option in
+                        BankOptionRow(option, isSelected: choice == option) {
+                            choice = option
+                            isChoiceShown = false
+                        }
+                    }
+                }
+            }
+        BankText("Escolha: \(choice)")
+        Button("Abrir etapa") { isStepShown = true }
+            .buttonStyle(.secondary)
+            .sheet(isPresented: $isStepShown) {
+                BankStepLayout(buttonTitle: "Continuar", action: { isStepShown = false }) {
+                    BankText("Qual é o valor?", .title)
+                    BankParagraph("O botão fica sempre à vista, embaixo.")
+                }
+            }
+        BankCover("Bank")
+            .frame(height: 160)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+    }
+}
+
 struct NoticesPage: View {
     @Binding var notice: BankNotice?
 
