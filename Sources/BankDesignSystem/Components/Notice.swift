@@ -91,7 +91,7 @@ private struct NoticeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .surfaceCard()
-            .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
+            .floatingShadow()
         }
         .buttonStyle(.plain)
         .accessibilityHint("Toque para fechar o aviso")
