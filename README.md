@@ -113,6 +113,8 @@ InputField("E-mail", text: $email, error: emailError)
     .keyboardType(.emailAddress)
 ```
 
+No `InputField`, o nome fica dentro do campo e sobe quando a pessoa digita. O VoiceOver lê o nome nos dois casos.
+
 `Card` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela, como o saldo.
 
 ## Listas
