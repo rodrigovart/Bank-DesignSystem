@@ -27,6 +27,7 @@ Text("Saldo")
 |---|---|
 | Cores | `brandPrimary`, `surface`, `textSecondary`, `income`, `danger` e outras, com versão clara e escura |
 | Paletas | `ThemePalette`: verde, azul, roxo e laranja |
+| Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `IconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
 | Componentes | `PrimaryButtonStyle`, `QuickAction`, `DetailRow`, `InlineError`, `ErrorStateView` |
 
@@ -43,6 +44,15 @@ RootView()
 Uma paleta nova entra como `case` em `ThemePalette`, e o compilador aponta cada cor que falta.
 
 `ColorContrastTests` garante contraste de pelo menos 4,5:1 em todas as paletas, nos dois modos. Cor nova usada em texto entra nesse teste.
+
+## Ícones
+
+```swift
+Label("Compartilhar", icon: .share)
+IconView(.success, size: 48)
+```
+
+O nome diz o significado, e não o desenho. Ícone novo entra como `case` em `BankIcon`, o único lugar que conhece a biblioteca [Google-Material-Design-Icons-Swift](https://github.com/Vaberer/Google-Material-Design-Icons-Swift) (MIT; os desenhos são do Google, com licença Apache 2.0). Ela soma cerca de 3 MB ao app.
 
 ## Catálogo
 

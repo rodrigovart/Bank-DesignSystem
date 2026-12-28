@@ -4,6 +4,7 @@ import SwiftUI
 /// Uma página por grupo do pacote. Componente novo entra em uma delas.
 enum CatalogPage: String, CaseIterable, Identifiable {
     case colors = "Cores"
+    case icons = "Ícones"
     case buttons = "Botões"
     case content = "Conteúdo"
     case errors = "Erros"
@@ -42,6 +43,7 @@ struct CatalogView: View {
                     VStack(alignment: .leading, spacing: Spacing.medium) {
                         switch page {
                         case .colors: ColorsPage()
+                        case .icons: IconsPage()
                         case .buttons: ButtonsPage()
                         case .content: ContentPage()
                         case .errors: ErrorsPage()

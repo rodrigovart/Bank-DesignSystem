@@ -1,0 +1,17 @@
+import SwiftUI
+import XCTest
+@testable import BankDesignSystem
+
+@MainActor
+final class BankIconTests: XCTestCase {
+    /// Se a biblioteca não achar a fonte ou o símbolo, o desenho sai vazio ou igual ao de outro ícone.
+    func testEveryIconHasItsOwnDrawing() throws {
+        var drawings: [Data: BankIcon] = [:]
+        for icon in BankIcon.allCases {
+            let data = try XCTUnwrap(ImageRenderer(content: IconView(icon, size: 40)).uiImage?.pngData(), "\(icon)")
+            if let other = drawings.updateValue(icon, forKey: data) {
+                XCTFail("\(icon) e \(other) têm o mesmo desenho")
+            }
+        }
+    }
+}

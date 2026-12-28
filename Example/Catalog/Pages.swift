@@ -26,6 +26,22 @@ struct ColorsPage: View {
     }
 }
 
+struct IconsPage: View {
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), alignment: .top)], spacing: Spacing.large) {
+            ForEach(BankIcon.allCases, id: \.self) { icon in
+                VStack(spacing: Spacing.small) {
+                    IconView(icon, size: 32)
+                        .foregroundStyle(Color.brandPrimary)
+                    Text(String(describing: icon))
+                        .font(.caption)
+                }
+            }
+        }
+        .surfaceCard()
+    }
+}
+
 struct ButtonsPage: View {
     @State private var taps = 0
 
@@ -36,8 +52,8 @@ struct ButtonsPage: View {
             .buttonStyle(.primary)
             .disabled(true)
         HStack(alignment: .top) {
-            QuickAction(title: "Destaque", systemImage: "arrow.left.arrow.right", isProminent: true) { taps += 1 }
-            QuickAction(title: "Comum", systemImage: "creditcard") { taps += 1 }
+            QuickAction(title: "Destaque", icon: .transfer, isProminent: true) { taps += 1 }
+            QuickAction(title: "Comum", icon: .card) { taps += 1 }
         }
         Text("Toques: \(taps)")
     }
