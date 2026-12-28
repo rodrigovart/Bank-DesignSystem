@@ -43,11 +43,11 @@ jobs:
           persist-credentials: false
 
       # `upload: never`: os alertas passam pela conferência e viram issue, em vez de ir para a aba Security.
-      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         continue-on-error: true
         with:
           languages: actions
-      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         continue-on-error: true
         with:
           upload: never
@@ -92,7 +92,7 @@ jobs:
         run: xcodegen generate
 
       # O CodeQL acompanha a compilação. Se ele falhar, a conferência avisa que faltou.
-      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         continue-on-error: true
         with:
           languages: swift
@@ -105,7 +105,7 @@ jobs:
             -destination 'generic/platform=iOS' -derivedDataPath build \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | xcbeautify
 
-      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         continue-on-error: true
         with:
           upload: never
