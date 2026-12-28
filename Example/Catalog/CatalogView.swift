@@ -9,8 +9,11 @@ enum CatalogPage: String, CaseIterable, Identifiable {
     case buttons = "Botões"
     case cards = "Cards"
     case fields = "Campos"
+    case controls = "Controles"
     case lists = "Listas"
+    case charts = "Gráficos"
     case content = "Conteúdo"
+    case sheets = "Folhas"
     case notices = "Avisos"
     case errors = "Erros"
 
@@ -20,7 +23,7 @@ enum CatalogPage: String, CaseIterable, Identifiable {
 struct CatalogView: View {
     @Binding var palette: ThemePalette
     @Binding var isDark: Bool
-    @State private var notice: Notice?
+    @State private var notice: BankNotice?
 
     var body: some View {
         NavigationStack {
@@ -31,14 +34,14 @@ struct CatalogView: View {
                     }
                     Toggle("Modo escuro", isOn: $isDark)
                 } header: {
-                    Text("Tema").sectionCaption()
+                    BankSectionTitle("Tema")
                 }
                 .listRowBackground(Color.surface)
 
                 Section {
                     ForEach(CatalogPage.allCases) { NavigationLink($0.rawValue, value: $0) }
                 } header: {
-                    Text("Componentes").sectionCaption()
+                    BankSectionTitle("Componentes")
                 }
                 .listRowBackground(Color.surface)
             }
@@ -63,8 +66,11 @@ struct CatalogView: View {
                 case .buttons: ButtonsPage()
                 case .cards: CardsPage()
                 case .fields: FieldsPage()
+                case .controls: ControlsPage()
                 case .lists: ListsPage()
+                case .charts: ChartsPage()
                 case .content: ContentPage()
+                case .sheets: SheetsPage()
                 case .notices: NoticesPage(notice: $notice)
                 case .errors: ErrorsPage()
                 }
@@ -76,7 +82,7 @@ struct CatalogView: View {
 
         if page == .buttons {
             content.bottomBar {
-                Button("Ação fixa") { notice = Notice(.success, "O aviso fica acima da ação fixa") }
+                Button("Ação fixa") { notice = BankNotice(.success, "O aviso fica acima da ação fixa") }
                     .buttonStyle(.primary)
             }
         } else {

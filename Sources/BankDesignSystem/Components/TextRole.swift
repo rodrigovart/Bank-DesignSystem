@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Papel de um texto na tela. Aplique com `textRole(_:)`: ele traz a fonte, a cor e o que o VoiceOver precisa.
+/// Papel de um texto na tela. O `BankText` usa o papel para escolher a fonte, a cor e o que o VoiceOver precisa.
 public enum TextRole: CaseIterable, Sendable {
     /// Valor em destaque, como um saldo. Fica em uma linha e encolhe para caber.
     case amount
@@ -9,69 +9,41 @@ public enum TextRole: CaseIterable, Sendable {
     /// Nome de uma seção ou de um card.
     case heading
     case body
+    /// Nome de um item, como o título de uma linha ou o texto de um aviso.
+    case label
+    /// Valor de uma linha. Fica em uma linha só e encolhe para caber.
+    case value
     /// Texto de apoio, como o nome acima de um valor.
     case detail
     /// Nota no fim de um bloco.
     case caption
+    /// Texto curto junto de um desenho, como o nome de um atalho ou o valor ao lado de uma barra.
+    case note
 
-    /// O quanto `amount` pode encolher. Menos que isto cortaria um valor de bilhões com a maior letra do sistema.
+    /// O quanto `amount` e `value` podem encolher. Menos que isto cortaria um valor de bilhões com a maior letra
+    /// do sistema.
     static let minimumAmountScale = 0.4
 
+    /// Interna: serve ao que não é um texto simples, como o rótulo de um botão. No resto, use o `BankText`.
     var font: Font {
         switch self {
         case .amount: .largeTitle.bold()
         case .title: .title2.bold()
         case .heading: .headline
         case .body: .body
+        case .label: .subheadline.weight(.medium)
+        case .value: .subheadline.weight(.semibold).monospacedDigit()
         case .detail: .subheadline
         case .caption: .footnote
+        case .note: .caption.weight(.medium).monospacedDigit()
         }
     }
-}
 
-public extension View {
-    /// Valor, título, seção e corpo usam a cor de quem está em volta. Detalhe e legenda são `textSecondary`:
-    /// para trocar, ponha o `foregroundStyle` antes, como em `Text("…").foregroundStyle(.white).textRole(.detail)`.
-    @ViewBuilder
-    func textRole(_ role: TextRole) -> some View {
-        switch role {
-        case .amount:
-            font(role.font).lineLimit(1).minimumScaleFactor(TextRole.minimumAmountScale)
-        case .title, .heading:
-            font(role.font).accessibilityAddTraits(.isHeader)
-        case .body:
-            font(role.font)
-        case .detail, .caption:
-            font(role.font).foregroundStyle(Color.textSecondary)
+    /// Sem cor padrão, o texto usa a de quem está em volta.
+    var defaultColor: Color? {
+        switch self {
+        case .detail, .caption: .textSecondary
+        case .amount, .title, .heading, .body, .label, .value, .note: nil
         }
     }
-}
-
-/// Texto corrido, de uma ou mais frases. Ocupa a largura toda, nunca é cortado e usa a cor de quem está em volta.
-public struct Paragraph: View {
-    let text: String
-
-    @ScaledMetric private var lineSpacing = 4
-
-    public init(_ text: String) {
-        self.text = text
-    }
-
-    public var body: some View {
-        Text(text)
-            .textRole(.body)
-            .lineSpacing(lineSpacing)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-#Preview {
-    VStack(alignment: .leading, spacing: Spacing.medium) {
-        ForEach(TextRole.allCases, id: \.self) { Text(String(describing: $0)).textRole($0) }
-        Paragraph("Um parágrafo tem mais de uma frase. Ele quebra em quantas linhas precisar.")
-            .foregroundStyle(Color.textSecondary)
-    }
-    .padding()
 }

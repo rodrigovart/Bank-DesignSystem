@@ -23,6 +23,10 @@ final class ColorContrastTests: XCTestCase {
                 // O selo é medido no pior caso, sobre branco.
                 let tint = blend(.brandTint, over: .surface, environment)
                 XCTAssertGreaterThanOrEqual(contrast(luminance(.brandPrimary, environment), luminance(tint)), 4.5, "Ícone, \(theme)")
+                for background in [Color.surface, .appBackground] {
+                    let track = blend(.track, over: background, environment)
+                    XCTAssertGreaterThanOrEqual(contrast(luminance(.textSecondary, environment), luminance(track)), 4.5, "Desativado sobre \(background), \(theme)")
+                }
                 let scrim = blend(.scrim, over: .white, environment)
                 XCTAssertGreaterThanOrEqual(contrast(1, luminance(scrim)), 4.5, "Selo, \(theme)")
                 for background in [Color.cardGradientStart, .cardGradientEnd, .virtualCardStart, .virtualCardEnd] {

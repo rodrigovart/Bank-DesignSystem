@@ -44,6 +44,7 @@ Não peça protocolo, camada ou opção para algo que ninguém usa. Abstração 
 - Cor sozinha não carrega significado: sucesso e erro também têm ícone ou texto.
 - Animação respeita "Reduzir movimento".
 - Textos em português do Brasil. O que muda de app para app entra por parâmetro.
+- Componente público começa com `Bank`, assim como o dado que só existe para montá-lo, como `BankCardAction`, `BankNotice` e `BankOutcome`. Medidas, cores, paletas, papéis de texto, estilos e modificadores não levam o prefixo. Cada componente fica em um arquivo com o seu nome.
 - Todo componente tem `#Preview`.
 - Comentário explica o porquê. O que o código faz deve estar no nome.
 

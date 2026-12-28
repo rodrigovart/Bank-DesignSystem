@@ -12,7 +12,7 @@ No Xcode, em *File > Add Package Dependencies*, use `https://github.com/rodrigov
 packages:
   BankDesignSystem:
     url: https://github.com/rodrigovart/Bank-DesignSystem
-    from: 0.3.2
+    from: 0.4.0
 ```
 
 ```swift
@@ -29,14 +29,19 @@ Text("Saldo")
 |---|---|
 | Cores | `brandPrimary`, `surface`, `textSecondary`, `income`, `danger` e outras, com versão clara e escura |
 | Paletas | `ThemePalette`: verde, azul, roxo e laranja |
-| Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `IconView`, `Label(_:icon:)` e `Image(icon:)` |
+| Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `BankIconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
-| Textos | `textRole(_:)`, com seis papéis, `Paragraph` e `HighlightedValue` |
-| Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `QuickAction`, `TappableIcon` e `bottomBar` |
-| Cards | `Card`, `surfaceCard()` e `gradientCard(_:)` |
-| Campos | `InputField` |
-| Listas | `ListRow`, `IconBadge`, `DetailRow`, `StatusTag` e `skeleton()` |
-| Componentes | `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
+| Textos | `BankText`, com nove papéis, `BankParagraph` e `BankHighlightedValue` |
+| Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `BankQuickAction`, `BankTappableIcon` e `bottomBar` |
+| Cards | `BankCard`, `BankBalanceCard`, `BankPaymentCard`, `BankVisibilityToggle`, `surfaceCard()` e `gradientCard(_:)` |
+| Gráficos | `BankBarChart` e `BankProgressBar` |
+| Campos | `BankInputField` e `BankAmountField` |
+| Controles | `BankToggle`, `BankSegmentedPicker`, `BankStepper` e `BankOptionRow` |
+| Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
+| Telas | `BankBottomSheet`, `BankStepLayout` e `BankCover` |
+| Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
+
+Todo componente começa com `Bank`, para não se confundir com os tipos do app e do SwiftUI. Medidas, cores, estilos de botão e modificadores, como `Spacing.medium` e `.surfaceCard()`, não levam o prefixo.
 
 ## Paletas
 
@@ -56,7 +61,7 @@ Uma paleta nova entra como `case` em `ThemePalette`, e o compilador aponta cada 
 
 ```swift
 Label("Compartilhar", icon: .share)
-IconView(.success, size: 48)
+BankIconView(.success, size: 48)
 ```
 
 O nome diz o significado, e não o desenho. Ícone novo entra como `case` em `BankIcon`, o único lugar que conhece a biblioteca [Google-Material-Design-Icons-Swift](https://github.com/Vaberer/Google-Material-Design-Icons-Swift) (MIT; os desenhos são do Google, com licença Apache 2.0). Ela soma cerca de 3 MB ao app.
@@ -64,8 +69,9 @@ O nome diz o significado, e não o desenho. Ícone novo entra como `case` em `Ba
 ## Textos
 
 ```swift
-Text("Qual é o valor?").textRole(.title)
-Paragraph("Digite um CPF, celular, e-mail ou chave aleatória.")
+BankText("Qual é o valor?", .title)
+BankText("+ R$ 5.000,00", .value, color: .income)
+BankParagraph("Digite um CPF, celular, e-mail ou chave aleatória.")
 ```
 
 | Papel | Para quê |
@@ -73,9 +79,14 @@ Paragraph("Digite um CPF, celular, e-mail ou chave aleatória.")
 | `amount` | Valor em destaque. Fica em uma linha e encolhe para caber |
 | `title` | Pergunta ou nome no topo da tela |
 | `heading` | Nome de seção ou de card |
-| `body` | Texto comum |
+| `body` | Texto comum. É o padrão |
+| `label` | Nome de um item, como o título de uma linha |
+| `value` | Valor de uma linha. Não quebra e encolhe para caber |
 | `detail` | Apoio, como o nome acima de um valor |
 | `caption` | Nota no fim de um bloco |
+| `note` | Texto curto junto de um desenho, como o nome de um atalho |
+
+Sem `color`, `detail` e `caption` são `textSecondary`, e os outros usam a cor de quem está em volta. Para trocar a cor, prefira `color`: um `foregroundStyle` por fora não muda `detail` e `caption`.
 
 `title` e `heading` já são títulos para o VoiceOver.
 
@@ -99,33 +110,107 @@ ScrollView { content }
 ## Cards e campos
 
 ```swift
-Card("Últimos itens", action: CardAction("Ver todos") { showAll() }) {
-    DetailRow(label: "Nome", value: "Valor")
+BankCard("Últimos itens", action: BankCardAction("Ver todos") { showAll() }) {
+    BankDetailRow(label: "Nome", value: "Valor")
 }
 
-InputField("E-mail", text: $email, error: emailError)
+BankInputField("E-mail", text: $email, error: emailError)
     .keyboardType(.emailAddress)
 ```
 
-`Card` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela, como o saldo.
+No `BankInputField`, o nome fica dentro do campo e sobe quando a pessoa digita. O VoiceOver lê o nome nos dois casos.
+
+Para dinheiro, `BankAmountField` recebe só números e os trata como centavos. O valor é `Decimal`:
+
+```swift
+BankAmountField("Valor", amount: $amount, size: .large, focusesOnAppear: true)
+```
+
+`BankCard` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela. Para o saldo, `BankBalanceCard` já vem com o botão de ocultar:
+
+```swift
+BankBalanceCard(
+    "Saldo em conta",
+    value: isHidden ? "R$ ••••" : "R$ 1.234,56",
+    spokenValue: isHidden ? "Valor oculto" : nil,
+    isHidden: $isHidden
+)
+BankPaymentCard(brand: "Bank", kind: "Físico", lastDigits: "1234", holderName: "Ana Souza")
+```
+
+Quem usa guarda a escolha e troca o texto. O `BankPaymentCard` só mostra os quatro últimos números.
+
+## Gráficos
+
+```swift
+BankBarChart([
+    BankBarChartItem("Mercado", icon: .groceries, amount: 820, value: "R$ 820,00"),
+    BankBarChartItem("Transporte", icon: .transport, amount: 310, value: "R$ 310,00")
+])
+BankProgressBar("Limite usado", fraction: 0.4)
+```
+
+Com os valores ocultos, passe `showsBars: false`: o tamanho das barras mostraria a proporção.
+
+## Controles
+
+```swift
+BankToggle("Bloquear cartão", note: "Para desbloquear, confirmamos que é você.", isOn: $isBlocked)
+
+BankSegmentedPicker("Tipo", selection: $kind, options: [
+    BankPickerOption(.all, "Todas"), BankPickerOption(.income, "Entradas")
+])
+
+BankStepper("\(installments) parcelas", value: $installments, in: 6...48, step: 6)
+
+BankOptionRow("Claro", isSelected: theme == .light) { theme = .light }
+```
+
+`BankSegmentedPicker` serve para poucas opções curtas. Para uma lista maior, use uma `BankOptionRow` por opção.
 
 ## Listas
 
 ```swift
-ListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
+BankListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
+```
+
+Para o que tem marca própria, como um banco, `BankMonogramBadge` põe as letras no círculo. A cor vem de quem usa, e as letras saem em preto ou em branco, o que for mais legível:
+
+```swift
+BankMonogramBadge("Az", color: .blue)
 ```
 
 Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
 
+## Folhas e etapas
+
+```swift
+.bottomSheet(isPresented: $isShown) {
+    BankBottomSheet("De onde sai?") {
+        BankOptionRow("Conta", isSelected: true) { isShown = false }
+    }
+}
+```
+
+`BankBottomSheet` serve para uma escolha curta, uma confirmação ou um recado, e tem a altura do conteúdo. Um fluxo com várias etapas usa uma `sheet` comum, com um `BankStepLayout` por etapa:
+
+```swift
+BankStepLayout(buttonTitle: "Continuar", isEnabled: isValid, isWorking: isSending, action: next) {
+    BankText("Qual é o valor?", .title)
+}
+```
+
+`BankCover` cobre a tela quando o app vai para segundo plano.
+
 ## Avisos
 
 ```swift
-@State private var notice: Notice?
+@State private var notice: BankNotice?
 
 CardsView()
     .notice($notice)
 
-notice = Notice(.success, "Cartão bloqueado")
+notice = BankNotice(.success, "Cartão bloqueado")
 ```
 
 O aviso de sucesso some sozinho. O de erro espera o toque. Os dois vibram e são lidos pelo VoiceOver.

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Par de nome e valor. Com letras muito grandes, o valor vai para a linha de baixo.
-public struct DetailRow: View {
+public struct BankDetailRow: View {
     let label: String
     let value: String
     let valueColor: Color
@@ -21,14 +21,11 @@ public struct DetailRow: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.medium))
 
         layout {
-            Text(label)
-                .foregroundStyle(Color.textSecondary)
-            Text(value)
-                .foregroundStyle(valueColor)
+            BankText(label, .detail)
+            BankText(value, .detail, color: valueColor)
                 .multilineTextAlignment(isStacked ? .leading : .trailing)
                 .frame(maxWidth: .infinity, alignment: isStacked ? .leading : .trailing)
         }
-        .font(.subheadline)
         .accessibilityElement(children: .combine)
     }
 }

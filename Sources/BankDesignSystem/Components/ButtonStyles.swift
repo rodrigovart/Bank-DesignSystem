@@ -9,7 +9,7 @@ public struct PrimaryButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         WideButtonLabel(configuration: configuration, color: isEnabled ? .onBrandPrimary : .textSecondary)
             .background(
-                isEnabled ? Color.brandPrimary : Color.textSecondary.opacity(0.2),
+                isEnabled ? Color.brandPrimary : Color.track,
                 in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
             )
             .opacity(configuration.isPressed ? 0.8 : 1)
@@ -40,7 +40,7 @@ public struct TextButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.medium))
+            .font(TextRole.label.font)
             .foregroundStyle(isEnabled ? Color.brandPrimary : Color.textSecondary)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
@@ -58,7 +58,7 @@ private struct WideButtonLabel: View {
 
     var body: some View {
         configuration.label
-            .font(.headline)
+            .font(TextRole.heading.font)
             .multilineTextAlignment(.center)
             // Transparente em vez de escondido: o botão mantém o tamanho e o nome para o VoiceOver.
             .foregroundStyle(isLoading ? Color.clear : color)
@@ -66,7 +66,7 @@ private struct WideButtonLabel: View {
             .padding(.vertical, Spacing.small)
             .frame(maxWidth: .infinity, minHeight: 52)
             .overlay {
-                if isLoading { Loader(size: loaderSize, color: color).accessibilityHidden(true) }
+                if isLoading { BankLoader(size: loaderSize, color: color).accessibilityHidden(true) }
             }
     }
 }
@@ -84,7 +84,7 @@ public extension ButtonStyle where Self == TextButtonStyle {
 }
 
 public extension View {
-    /// Troca o texto do botão principal ou secundário pelo `Loader` e recusa toques enquanto a ação não termina.
+    /// Troca o texto do botão principal ou secundário pelo `BankLoader` e recusa toques enquanto a ação não termina.
     func buttonLoading(_ isLoading: Bool) -> some View {
         environment(\.isButtonLoading, isLoading)
             .disabled(isLoading)

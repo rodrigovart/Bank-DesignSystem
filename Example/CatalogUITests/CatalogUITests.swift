@@ -1,7 +1,7 @@
 import XCTest
 
 final class CatalogUITests: UITestCase {
-    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Listas", "Conteúdo", "Avisos", "Erros"]
+    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Controles", "Listas", "Gráficos", "Conteúdo", "Folhas", "Avisos", "Erros"]
 
     func testEveryPageInLightAndDark() {
         capturePages(suffix: "claro")
@@ -56,6 +56,31 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["Toques: 1"].waitForExistence(timeout: 5))
     }
 
+    /// O que está oculto na tela também está para o VoiceOver.
+    func testHidingTheBalanceAlsoHidesItFromVoiceOver() {
+        openPage("Cards")
+        XCTAssertTrue(app.staticTexts["R$ 1.234,56"].waitForExistence(timeout: 5))
+        app.buttons["Ocultar valores"].tap()
+        XCTAssertTrue(app.staticTexts["Valor oculto"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["R$ 1.234,56"].exists)
+        capture("saldo-oculto")
+        app.buttons["Mostrar valores"].tap()
+        XCTAssertTrue(app.staticTexts["R$ 1.234,56"].waitForExistence(timeout: 5))
+    }
+
+    func testVoiceOverReadsTheProgressBar() {
+        openPage("Gráficos")
+        let bar = app.progressIndicators["Limite usado"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 5))
+        XCTAssertEqual(bar.value as? String, "40%")
+    }
+
+    func testVoiceOverSaysThatTheChartValuesAreHidden() {
+        openPage("Gráficos")
+        let hidden = NSPredicate(format: "label == %@", "Mercado, Valor oculto")
+        XCTAssertTrue(app.descendants(matching: .any).matching(hidden).firstMatch.waitForExistence(timeout: 5))
+    }
+
     func testFieldShowsTheErrorUntilItIsFixed() {
         openPage("Campos")
         XCTAssertTrue(app.staticTexts["Confira o e-mail."].waitForExistence(timeout: 5))
@@ -67,6 +92,95 @@ final class CatalogUITests: UITestCase {
         app.textFields["Nome"].typeText("Ana")
         XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
         capture("campo-com-foco")
+    }
+
+    /// O texto desce para dar lugar ao nome, e o que vem abaixo do campo fica parado.
+    func testFieldNameRisesWithoutMovingTheScreen() {
+        openPage("Campos")
+        let field = app.textFields["Nome"]
+        let button = app.buttons["Preencher o nome"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(button.exists)
+        // O teclado pode rolar a tela ao abrir: as medidas começam depois dele.
+        field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        let emptyPosition = field.frame.midY
+        let buttonPosition = button.frame.minY
+
+        field.typeText("Ana")
+        XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(field.frame.midY, emptyPosition)
+        XCTAssertEqual(button.frame.minY, buttonPosition, accuracy: 1)
+    }
+
+    func testAmountFieldReadsDigitsAsCents() {
+        openPage("Controles")
+        let field = app.textFields["Valor"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("123456")
+        XCTAssertTrue(app.staticTexts["Centavos digitados: 123456"].waitForExistence(timeout: 5))
+        capture("campo-de-valor")
+    }
+
+    func testChoosingAnOptionMarksOnlyThatOne() {
+        openPage("Controles")
+        let income = app.buttons["Entradas"]
+        XCTAssertTrue(income.waitForExistence(timeout: 5))
+        income.tap()
+        XCTAssertTrue(app.staticTexts["Tipo escolhido: Entradas"].waitForExistence(timeout: 5))
+        XCTAssertTrue(income.isSelected)
+        XCTAssertFalse(app.buttons["Todas"].isSelected)
+    }
+
+    /// Segurar o botão repete o passo até o limite, e não só o primeiro.
+    func testHoldingTheStepperGoesToTheLimit() {
+        openPage("Controles")
+        let increase = app.buttons["Aumentar"]
+        XCTAssertTrue(increase.waitForExistence(timeout: 5))
+        increase.press(forDuration: 4)
+        XCTAssertTrue(app.staticTexts["48 parcelas"].waitForExistence(timeout: 5))
+        XCTAssertFalse(increase.isEnabled)
+        XCTAssertTrue(app.buttons["Diminuir"].isEnabled)
+    }
+
+    func testBottomSheetOpensAndCloses() {
+        openPage("Folhas")
+        app.buttons["Abrir recado"].tap()
+        let close = app.buttons["Entendi"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        capture("folha-recado")
+        // A folha tem a altura do conteúdo: com a metade da tela, sobraria um vazio embaixo do botão.
+        XCTAssertLessThan(app.frame.maxY - close.frame.maxY, 80)
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+
+        app.buttons["Abrir escolha"].tap()
+        let option = app.buttons["Dinheiro"]
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        capture("folha-escolha")
+        option.tap()
+        XCTAssertTrue(app.staticTexts["Escolha: Dinheiro"].waitForExistence(timeout: 5))
+    }
+
+    func testStepKeepsTheActionInSight() {
+        openPage("Folhas")
+        app.buttons["Abrir etapa"].tap()
+        let action = app.buttons["Continuar"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        let position = action.frame.maxY
+        app.buttons["Avisar"].tap()
+        let notice = app.buttons["O aviso fica acima do botão"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(notice.frame.maxY, action.frame.minY)
+        capture("etapa")
+        notice.tap()
+
+        app.swipeUp()
+        XCTAssertTrue(action.isHittable)
+        XCTAssertEqual(action.frame.maxY, position, accuracy: 1)
+        action.tap()
+        XCTAssertTrue(action.waitForNonExistence(timeout: 5))
     }
 
     func testSkeletonOnlySaysThatItIsLoading() {

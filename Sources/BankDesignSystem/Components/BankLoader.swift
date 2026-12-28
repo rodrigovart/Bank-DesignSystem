@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Espera sem duração conhecida. Com "Reduzir movimento", pulsa em vez de girar.
-public struct Loader: View {
+public struct BankLoader: View {
     let size: CGFloat
     let color: Color
 
@@ -30,30 +30,6 @@ public struct Loader: View {
     }
 }
 
-/// Tela ou seção que ainda não tem o que mostrar.
-public struct LoadingStateView: View {
-    let message: String
-
-    /// - Parameter message: sem reticências no fim. A auditoria de acessibilidade do sistema as recusa,
-    ///   e o movimento já mostra que a espera continua.
-    public init(_ message: String = "Carregando") {
-        self.message = message
-    }
-
-    public var body: some View {
-        VStack(spacing: Spacing.medium) {
-            Loader(size: 40)
-                .accessibilityHidden(true)
-            Text(message)
-                .font(.subheadline)
-                .foregroundStyle(Color.textSecondary)
-        }
-    }
-}
-
 #Preview {
-    VStack(spacing: Spacing.large) {
-        Loader()
-        LoadingStateView()
-    }
+    BankLoader()
 }
