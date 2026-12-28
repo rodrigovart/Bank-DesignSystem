@@ -30,7 +30,7 @@ Não peça protocolo, camada ou opção para algo que ninguém usa. Abstração 
 
 ## Regras que não se negociam
 
-- Quem usa o pacote escolhe a versão por tag. Tirar ou renomear algo `public`, mudar o tipo de um parâmetro ou o significado de uma cor é quebra: sobe o primeiro número depois da 1.0.0 e o do meio antes dela, e aparece na descrição do PR.
+- Quem usa o pacote escolhe a versão por tag. Tirar ou renomear algo `public`, mudar o tipo de um parâmetro ou o significado de uma cor é quebra: sobe o primeiro número depois da 1.0.0 e o do meio antes dela, e aparece na descrição do PR. A comparação é com a última tag publicada: o que ainda não saiu em uma versão pode mudar sem subir o número.
 - Texto e ícone têm contraste de pelo menos 4,5:1 em todas as paletas, nos modos claro e escuro. Cor nova usada em texto entra no `ColorContrastTests`.
 - Cor vem do ambiente do SwiftUI, com `ShapeStyle`. Uma `UIColor` dinâmica guarda a cor já resolvida e ignora a troca de paleta.
 - Paleta nova entra como `case` em `ThemePalette`, com `switch` exaustivo e sem `default`.
