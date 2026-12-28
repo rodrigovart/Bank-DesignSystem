@@ -15,7 +15,7 @@ final class CatalogUITests: UITestCase {
             XCTAssertTrue(picker.waitForExistence(timeout: 10))
             picker.tap()
             app.buttons[palette].tap()
-            open("Botões")
+            openPage("Botões")
             capture("botoes-\(palette)")
             app.navigationBars.buttons.firstMatch.tap()
         }
@@ -29,7 +29,7 @@ final class CatalogUITests: UITestCase {
     }
 
     func testButtons() {
-        open("Botões")
+        openPage("Botões")
         for button in ["Continuar", "Destaque", "Comum"] {
             app.buttons[button].tap()
         }
@@ -38,14 +38,14 @@ final class CatalogUITests: UITestCase {
     }
 
     func testRetry() {
-        open("Erros")
+        openPage("Erros")
         app.buttons["Tentar novamente"].tap()
         XCTAssertTrue(app.staticTexts["Tentativas: 1"].waitForExistence(timeout: 5))
     }
 
     private func capturePages(suffix: String) {
         for page in pages {
-            open(page)
+            openPage(page)
             capture("\(page)-\(suffix)")
             app.navigationBars.buttons.firstMatch.tap()
         }
