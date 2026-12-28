@@ -68,3 +68,5 @@ Cada PR passa por uma revisão automática, que segue as regras do [AGENTS.md](A
 O build e os testes unitários rodam quando o PR mexe no pacote ou no catálogo.
 
 Quando o PR abre, o QA roda os testes de interface do catálogo e comenta o resultado com capturas de tela. Um agente explica as falhas, explora no simulador o que o PR mudou e mostra os problemas que encontrou, com os passos e a imagem. Ele informa, mas não trava o merge, e um push novo não o repete: ponha a label `qa` antes de mesclar se algo mudou depois do comentário. A label só tem efeito em PR que muda o pacote, o catálogo ou o próprio QA. As imagens ficam na branch `qa-capturas`, que é automática.
+
+Uma auditoria de segurança analisa o pacote inteiro toda segunda-feira pelo OWASP Mobile Top 10, com o código-fonte e o CodeQL. Os achados conferidos viram [issues com a label `security`](https://github.com/rodrigovart/Bank-DesignSystem/issues?q=is%3Aissue+label%3Asecurity). Para auditar um PR, ponha a label `auditoria`. O ataque ao app compilado e rodando acontece no [Bank](https://github.com/rodrigovart/Bank), que usa estes componentes com dados e login.
