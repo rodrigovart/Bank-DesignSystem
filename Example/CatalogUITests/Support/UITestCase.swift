@@ -21,7 +21,7 @@ class UITestCase: XCTestCase {
         super.tearDown()
     }
 
-    func open(_ page: String) {
+    func openPage(_ page: String) {
         let link = app.buttons[page]
         XCTAssertTrue(link.waitForExistence(timeout: 10))
         link.tap()
