@@ -57,7 +57,7 @@ Não peça protocolo, camada ou opção para algo que ninguém usa. Abstração 
 ## CI e projeto
 
 - `VERSION` guarda a versão do pacote. `Example/project.yml` é a fonte do catálogo: o `.xcodeproj` é gerado e não entra no repositório.
-- Workflow pede só as permissões que usa, e action que recebe segredo é fixada por commit.
+- Workflow pede só as permissões que usa, e toda action é fixada por commit, com a versão em comentário.
 - Título, descrição e comentário de PR não entram direto em um `run:`. Passe por `env`.
 - Teste que falha não é removido, pulado nem afrouxado para o CI passar.
 - O merge nunca depende do CI. Check que falha avisa, mas não vira obrigatório.
