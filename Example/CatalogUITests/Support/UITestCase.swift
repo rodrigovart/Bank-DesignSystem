@@ -22,8 +22,10 @@ class UITestCase: XCTestCase {
     }
 
     func openPage(_ page: String) {
+        XCTAssertTrue(app.navigationBars["Catálogo"].waitForExistence(timeout: 10))
         let link = app.buttons[page]
-        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        // Com letra grande, a lista passa da tela, e o que está fora dela ainda não existe.
+        for _ in 0..<5 where !(link.exists && link.isHittable) { app.swipeUp() }
         link.tap()
         XCTAssertTrue(app.navigationBars[page].waitForExistence(timeout: 5), "A página \(page) não abriu")
     }
