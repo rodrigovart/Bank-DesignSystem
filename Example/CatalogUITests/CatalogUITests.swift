@@ -126,12 +126,13 @@ final class CatalogUITests: UITestCase {
         XCTAssertFalse(app.buttons["Todas"].isSelected)
     }
 
-    func testStepperStopsAtTheLimit() {
+    /// Segurar o botão repete o passo até o limite, e não só o primeiro.
+    func testHoldingTheStepperGoesToTheLimit() {
         openPage("Controles")
         let increase = app.buttons["Aumentar"]
         XCTAssertTrue(increase.waitForExistence(timeout: 5))
-        increase.tap()
-        XCTAssertTrue(app.staticTexts["18 parcelas"].waitForExistence(timeout: 5))
+        increase.press(forDuration: 4)
+        XCTAssertTrue(app.staticTexts["48 parcelas"].waitForExistence(timeout: 5))
         XCTAssertFalse(increase.isEnabled)
         XCTAssertTrue(app.buttons["Diminuir"].isEnabled)
     }

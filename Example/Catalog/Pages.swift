@@ -173,7 +173,7 @@ struct ControlsPage: View {
         .surfaceCard()
         BankSegmentedPicker("Tipo", selection: $kind, options: kinds.map { BankPickerOption($0, $0) })
         BankText("Tipo escolhido: \(kind)")
-        BankStepper("\(installments) parcelas", value: $installments, in: 6...18, step: 6).surfaceCard()
+        BankStepper("\(installments) parcelas", value: $installments, in: 6...48, step: 6).surfaceCard()
         VStack(alignment: .leading, spacing: Spacing.small) {
             BankToggle("Chave simples", isOn: $isOn)
             BankToggle("Chave com apoio", note: "O apoio explica o que a chave faz.", isOn: $isOn)

@@ -27,11 +27,11 @@ public struct BankStepper: View {
     }
 
     private func button(_ name: String, icon: BankIcon, by amount: Int) -> some View {
-        let next = Self.value(value, movedBy: amount, in: range)
-        return Button { value = next } label: { BankTappableIcon(name, icon: icon) }
+        // O passo é calculado na hora do toque: enquanto o botão está preso, o valor muda sem ele ser refeito.
+        Button { value = Self.value(value, movedBy: amount, in: range) } label: { BankTappableIcon(name, icon: icon) }
             .buttonStyle(StepStyle())
             .buttonRepeatBehavior(.enabled)
-            .disabled(next == value)
+            .disabled(Self.value(value, movedBy: amount, in: range) == value)
             // Quem usa o VoiceOver ouve o número novo sem sair do botão.
             .accessibilityValue(title)
     }
