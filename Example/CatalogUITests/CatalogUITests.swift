@@ -77,6 +77,16 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
     }
 
+    func testTappingThePaddingOpensTheKeyboard() {
+        openPage("Campos")
+        // O botão fica 16 pt abaixo do campo: 22 pt acima dele é a folga embaixo do texto.
+        let button = app.buttons["Preencher o nome"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -22)).tap()
+        app.textFields["Nome"].typeText("Ana")
+        XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
+    }
+
     func testVoiceOverReadsTheHighlightedValueWithItsName() {
         openPage("Textos")
         let both = NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", "Total", "R$ 1.234,56")

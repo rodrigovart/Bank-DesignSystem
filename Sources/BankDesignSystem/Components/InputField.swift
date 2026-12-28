@@ -29,11 +29,13 @@ public struct InputField: View {
                 .accessibilityLabel(title)
                 .padding(Spacing.medium)
                 .frame(minHeight: 52)
-                .background(Color.surface, in: shape)
+                .background {
+                    // Tocar na borda ou na folga também abre o teclado. O toque no texto é do próprio campo.
+                    shape.fill(Color.surface)
+                        .onTapGesture { isFocused = true }
+                        .accessibilityHidden(true)
+                }
                 .overlay { shape.strokeBorder(borderColor, lineWidth: isFocused || error != nil ? 2 : 1) }
-                // A borda e a folga também abrem o teclado.
-                .contentShape(shape)
-                .onTapGesture { isFocused = true }
             if let error { InlineError(message: error) }
         }
     }
