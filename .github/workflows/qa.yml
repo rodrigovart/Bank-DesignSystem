@@ -10,7 +10,7 @@ on:
       - "Sources/**"
       - "Example/**"
       - "Package.swift"
-      - ".github/actions/prepare-ios/**"
+      - ".github/actions/**"
       - ".github/qa/**"
       - ".github/scripts/qa-*"
       - ".github/workflows/qa.yml"

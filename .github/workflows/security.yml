@@ -86,11 +86,10 @@ jobs:
           ref: ${{ env.AUDITED_REF }}
           persist-credentials: false
 
+      - uses: ./.github/actions/install-xcodegen
       - name: Gerar o projeto
         working-directory: Example
-        run: |
-          brew install xcodegen
-          xcodegen generate
+        run: xcodegen generate
 
       # O CodeQL acompanha a compilação. Se ele falhar, a conferência avisa que faltou.
       - uses: github/codeql-action/init@v4
