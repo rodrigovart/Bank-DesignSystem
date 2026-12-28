@@ -9,7 +9,7 @@ on:
       - "Tests/**"
       - "Example/**"
       - "Package.swift"
-      - ".github/actions/prepare-ios/**"
+      - ".github/actions/**"
       - ".github/workflows/ci.yml"
   push:
     branches: [master, develop]
@@ -18,7 +18,7 @@ on:
       - "Tests/**"
       - "Example/**"
       - "Package.swift"
-      - ".github/actions/prepare-ios/**"
+      - ".github/actions/**"
       - ".github/workflows/ci.yml"
 
 permissions:
