@@ -14,13 +14,11 @@ public struct BankPickerOption<Value: Hashable>: Identifiable {
 }
 
 /// Escolha entre poucas opções curtas, todas à vista, como o tipo de lançamento.
-/// Com letras muito grandes, as opções ficam uma embaixo da outra.
+/// Quando não cabem lado a lado, como com letras grandes, as opções ficam uma embaixo da outra.
 public struct BankSegmentedPicker<Value: Hashable>: View {
     let title: String
     @Binding var selection: Value
     let options: [BankPickerOption<Value>]
-
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// - Parameter title: o que está sendo escolhido. Não aparece na tela, só para o VoiceOver.
     public init(_ title: String, selection: Binding<Value>, options: [BankPickerOption<Value>]) {
@@ -30,22 +28,47 @@ public struct BankSegmentedPicker<Value: Hashable>: View {
     }
 
     public var body: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: Spacing.xSmall))
-            : AnyLayout(HStackLayout(spacing: Spacing.xSmall))
-
-        layout {
-            ForEach(options) { option in
-                Button(option.title) { selection = option.value }
-                    .buttonStyle(SegmentStyle(isSelected: option.value == selection))
-                    .accessibilityAddTraits(option.value == selection ? .isSelected : [])
-            }
+        ViewThatFits(in: .horizontal) {
+            EqualWidthRow(spacing: Spacing.xSmall) { segments }
+            VStack(spacing: Spacing.xSmall) { segments }
         }
         .padding(Spacing.xSmall)
         .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
+    }
+
+    private var segments: some View {
+        ForEach(options) { option in
+            Button(option.title) { selection = option.value }
+                .buttonStyle(SegmentStyle(isSelected: option.value == selection))
+                .accessibilityAddTraits(option.value == selection ? .isSelected : [])
+        }
+    }
+}
+
+/// Divide a largura em partes iguais. A largura ideal conta o nome mais longo em todas elas:
+/// é o que faz o `ViewThatFits` desistir da fila antes de cortar esse nome.
+private struct EqualWidthRow: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+        let gaps = spacing * CGFloat(max(subviews.count - 1, 0))
+        let widest = ideal.map(\.width).max() ?? 0
+        let width = proposal.width ?? widest * CGFloat(subviews.count) + gaps
+        return CGSize(width: width, height: ideal.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let gaps = spacing * CGFloat(subviews.count - 1)
+        let size = CGSize(width: (bounds.width - gaps) / CGFloat(subviews.count), height: bounds.height)
+        for (index, subview) in subviews.enumerated() {
+            let x = bounds.minX + CGFloat(index) * (size.width + spacing)
+            subview.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(size))
+        }
     }
 }
 
