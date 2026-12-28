@@ -1,31 +1,5 @@
 import SwiftUI
 
-/// Resultado de uma ação: deu certo ou não.
-public enum Outcome: Hashable, Sendable {
-    case success, failure
-
-    var icon: BankIcon {
-        switch self {
-        case .success: .success
-        case .failure: .error
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .success: .income
-        case .failure: .danger
-        }
-    }
-
-    var feedback: SensoryFeedback {
-        switch self {
-        case .success: .success
-        case .failure: .error
-        }
-    }
-}
-
 /// Aviso passageiro sobre uma ação que acabou de terminar. Mostre com `notice(_:)`.
 public struct BankNotice: Identifiable, Equatable, Sendable {
     /// Dois avisos iguais em sequência são dois avisos: o segundo recomeça a contagem.
@@ -102,38 +76,10 @@ private struct NoticeView: View {
     }
 }
 
-/// Marca grande de resultado, para o topo de um comprovante ou de uma tela final.
-/// É decorativa: ponha ao lado um texto com o resultado, que é o que o VoiceOver lê.
-public struct BankOutcomeMark: View {
-    let outcome: Outcome
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hasAppeared = false
-
-    public init(_ outcome: Outcome) {
-        self.outcome = outcome
-    }
-
-    public var body: some View {
-        BankIconView(outcome.icon, size: 64, relativeTo: .largeTitle)
-            .foregroundStyle(outcome.color)
-            // A primeira fase é o tamanho final, usado também quando a tela vira imagem.
-            .phaseAnimator([1, reduceMotion ? 1 : 0.4], trigger: hasAppeared) { mark, scale in
-                mark.scaleEffect(scale)
-            } animation: { scale in
-                scale == 1 ? .bouncy(duration: 0.6) : nil
-            }
-            .task { hasAppeared = true }
-    }
-}
-
 #Preview {
     @Previewable @State var notice: BankNotice? = BankNotice(.failure, "Não foi possível bloquear o cartão.")
 
-    VStack(spacing: Spacing.large) {
-        BankOutcomeMark(.success)
-        Button("Deu certo") { notice = BankNotice(.success, "Cartão bloqueado") }
-    }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .notice($notice)
+    Button("Deu certo") { notice = BankNotice(.success, "Cartão bloqueado") }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .notice($notice)
 }

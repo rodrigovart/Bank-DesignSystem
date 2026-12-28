@@ -55,69 +55,10 @@ public struct BankListRow: View {
     }
 }
 
-/// Ícone dentro de um círculo suave, para reconhecer uma linha de longe. É decorativo, como o `BankIconView`.
-public struct BankIconBadge: View {
-    let icon: BankIcon
-
-    @ScaledMetric(relativeTo: .subheadline) private var diameter = 40
-
-    public init(_ icon: BankIcon) {
-        self.icon = icon
-    }
-
-    public var body: some View {
-        BankIconView(icon, size: 20, relativeTo: .subheadline)
-            .foregroundStyle(Color.brandPrimary)
-            .frame(width: diameter, height: diameter)
-            .background(Color.brandTint, in: Circle())
-    }
-}
-
-/// Selo curto de estado sobre uma imagem ou um card, como "Bloqueado". É legível sobre qualquer fundo.
-public struct BankStatusTag: View {
-    let title: String
-    let icon: BankIcon
-
-    public init(_ title: String, icon: BankIcon) {
-        self.title = title
-        self.icon = icon
-    }
-
-    public var body: some View {
-        Label(title, icon: icon, size: 18, relativeTo: .subheadline)
-            .font(TextRole.value.font)
-            .foregroundStyle(.white)
-            .padding(.horizontal, Spacing.medium)
-            .padding(.vertical, Spacing.small)
-            .background(Color.scrim, in: Capsule())
-            // Um selo é curto e fica sobre outra coisa: maior que isto, a palavra se parte ao meio.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
-}
-
-public extension View {
-    /// Transforma a tela, montada com dados de mentira, no desenho do que está carregando.
-    /// Não aceita toques, e o VoiceOver diz só "Carregando", sem ler os dados de mentira.
-    func skeleton() -> some View {
-        redacted(reason: .placeholder)
-            .disabled(true)
-            .accessibilityHidden(true)
-            // Em um elemento à parte: com o nome na própria view, os textos de dentro continuam expostos.
-            .overlay {
-                Color.clear
-                    .allowsHitTesting(false)
-                    .accessibilityElement()
-                    .accessibilityLabel("Carregando")
-            }
-    }
-}
-
 #Preview {
     VStack(spacing: Spacing.medium) {
         BankListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
         BankListRow("Salário", icon: .salary, value: "+ R$ 5.000,00", valueColor: .income)
-        BankListRow("Carregando", subtitle: "Exemplo", icon: .tag, value: "R$ 0,00").skeleton()
-        BankStatusTag("Bloqueado", icon: .locked)
     }
     .padding()
 }
