@@ -14,4 +14,13 @@ final class BankIconTests: XCTestCase {
             }
         }
     }
+
+    func testIconGrowsWithTheText() throws {
+        func width(_ size: DynamicTypeSize) throws -> CGFloat {
+            let icon = IconView(.home, size: 20).environment(\.dynamicTypeSize, size)
+            return try XCTUnwrap(ImageRenderer(content: icon).uiImage).size.width
+        }
+        XCTAssertEqual(try width(.large), 20, accuracy: 0.5)
+        XCTAssertGreaterThan(try width(.accessibility5), 40)
+    }
 }
