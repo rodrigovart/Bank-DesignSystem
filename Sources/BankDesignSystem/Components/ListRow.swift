@@ -34,6 +34,8 @@ public struct ListRow: View {
 
         HStack(spacing: Spacing.medium) {
             IconBadge(icon)
+                // Com letra grande, a largura faz mais falta ao texto do que ao ícone.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             texts {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.subheadline.weight(.medium))
@@ -48,7 +50,7 @@ public struct ListRow: View {
                         .foregroundStyle(valueColor)
                         // Um valor partido em duas linhas é difícil de ler: ele encolhe, e quem quebra é o título.
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(TextRole.minimumAmountScale)
                         .layoutPriority(1)
                 }
             }

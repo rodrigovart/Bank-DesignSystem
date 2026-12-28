@@ -20,9 +20,9 @@ final class ColorContrastTests: XCTestCase {
                     let ratio = contrast(luminance(pair.text, environment), luminance(pair.background, environment))
                     XCTAssertGreaterThanOrEqual(ratio, 4.5, "\(pair.text) sobre \(pair.background), \(theme)")
                 }
-                // Um ícone precisa de 3:1. O selo é medido no pior caso, sobre branco.
+                // O selo é medido no pior caso, sobre branco.
                 let tint = blend(.brandTint, over: .surface, environment)
-                XCTAssertGreaterThanOrEqual(contrast(luminance(.brandPrimary, environment), luminance(tint)), 3, "Ícone, \(theme)")
+                XCTAssertGreaterThanOrEqual(contrast(luminance(.brandPrimary, environment), luminance(tint)), 4.5, "Ícone, \(theme)")
                 let scrim = blend(.scrim, over: .white, environment)
                 XCTAssertGreaterThanOrEqual(contrast(1, luminance(scrim)), 4.5, "Selo, \(theme)")
                 for background in [Color.cardGradientStart, .cardGradientEnd, .virtualCardStart, .virtualCardEnd] {
