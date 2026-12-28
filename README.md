@@ -29,7 +29,7 @@ Text("Saldo")
 | Paletas | `ThemePalette`: verde, azul, roxo e laranja |
 | Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `IconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
-| Componentes | `PrimaryButtonStyle`, `QuickAction`, `DetailRow`, `InlineError`, `ErrorStateView` |
+| Componentes | `PrimaryButtonStyle`, `QuickAction`, `DetailRow`, `InlineError`, `ErrorStateView`, `EmptyStateView` |
 
 ## Paletas
 

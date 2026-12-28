@@ -4,7 +4,7 @@ import SwiftUI
 /// Ícones do design system. O app escolhe pelo significado e não conhece a biblioteca que os desenha.
 public enum BankIcon: CaseIterable, Sendable {
     case home, statement, card, credit, transfer, settings
-    case locked, share, success, error, offline
+    case locked, share, visible, hidden, success, error, offline
     case chart, empty, swatch
     case groceries, food, transport, health, subscriptions, salary, tag
 
@@ -26,6 +26,8 @@ public enum BankIcon: CaseIterable, Sendable {
         case .settings: .settings
         case .locked: .lock
         case .share: .iosShare
+        case .visible: .visibility
+        case .hidden: .visibilityOff
         case .success: .checkCircle
         case .error: .error
         case .offline: .cloudOff

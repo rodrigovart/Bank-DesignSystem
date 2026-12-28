@@ -68,6 +68,7 @@ struct ContentPage: View {
         }
         .surfaceCard()
         Text("Título de seção").sectionCaption()
+        EmptyStateView("Nada por aqui", message: "O que você criar vai aparecer nesta tela.")
     }
 }
 
