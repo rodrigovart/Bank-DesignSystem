@@ -17,6 +17,11 @@ final class OutcomeMarkTests: XCTestCase {
         XCTAssertNotEqual(Notice(.success, "Cartão bloqueado"), Notice(.success, "Cartão bloqueado"))
     }
 
+    func testLongNoticeStaysLonger() {
+        XCTAssertEqual(Notice(.success, "Cartão bloqueado").readingTime, .seconds(4))
+        XCTAssertEqual(Notice(.success, String(repeating: "a", count: 90)).readingTime, .seconds(9))
+    }
+
     private func png(_ view: some View) throws -> Data {
         try XCTUnwrap(ImageRenderer(content: view).uiImage?.pngData())
     }

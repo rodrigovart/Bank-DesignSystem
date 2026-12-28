@@ -37,11 +37,16 @@ public struct Notice: Identifiable, Equatable, Sendable {
         self.outcome = outcome
         self.message = message
     }
+
+    /// Tempo para ler: no mínimo 4 segundos, e mais para uma mensagem longa.
+    var readingTime: Duration {
+        .seconds(max(4, Double(message.count) / 10))
+    }
 }
 
 public extension View {
-    /// Mostra o aviso embaixo da tela. O de sucesso some sozinho. O de erro espera o toque,
-    /// porque a pessoa pode não ter visto que a ação falhou.
+    /// Mostra o aviso embaixo da tela. O de sucesso some sozinho, menos com o VoiceOver ligado.
+    /// O de erro espera o toque, porque a pessoa pode não ter visto que a ação falhou.
     func notice(_ notice: Binding<Notice?>) -> some View {
         modifier(NoticeModifier(notice: notice))
     }
@@ -51,6 +56,7 @@ private struct NoticeModifier: ViewModifier {
     @Binding var notice: Notice?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
     func body(content: Content) -> some View {
         content
@@ -67,9 +73,9 @@ private struct NoticeModifier: ViewModifier {
             .task(id: notice?.id) {
                 guard let notice else { return }
                 AccessibilityNotification.Announcement(notice.message).post()
-                guard notice.outcome == .success else { return }
+                guard notice.outcome == .success, !isVoiceOverOn else { return }
                 // Cancelada quando chega outro aviso ou a tela some: aí não há o que esconder.
-                guard (try? await Task.sleep(for: .seconds(4))) != nil else { return }
+                guard (try? await Task.sleep(for: notice.readingTime)) != nil else { return }
                 self.notice = nil
             }
     }
