@@ -9,6 +9,7 @@ enum CatalogPage: String, CaseIterable, Identifiable {
     case buttons = "Botões"
     case cards = "Cards"
     case fields = "Campos"
+    case controls = "Controles"
     case lists = "Listas"
     case charts = "Gráficos"
     case content = "Conteúdo"
@@ -64,6 +65,7 @@ struct CatalogView: View {
                 case .buttons: ButtonsPage()
                 case .cards: CardsPage()
                 case .fields: FieldsPage()
+                case .controls: ControlsPage()
                 case .lists: ListsPage()
                 case .charts: ChartsPage()
                 case .content: ContentPage()

@@ -7,7 +7,7 @@ public enum BankIcon: CaseIterable, Sendable {
     case locked, share, visible, hidden, success, error, offline
     case chart, empty, swatch
     case bank, budget, calendar, recurring, incoming, outgoing
-    case add, delete, search, undo, disclosure, check, unselected
+    case add, remove, delete, search, undo, disclosure, check, unselected
     // Categorias de lançamento.
     case groceries, food, transport, health, subscriptions, salary, tag
     case housing, utilities, supplies, entertainment, clothing, beauty, gifts, electronics, education, other
@@ -47,6 +47,7 @@ public enum BankIcon: CaseIterable, Sendable {
         case .incoming: .arrowUpward
         case .outgoing: .arrowDownward
         case .add: .add
+        case .remove: .remove
         case .delete: .delete
         case .search: .search
         case .undo: .undo

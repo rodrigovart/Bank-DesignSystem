@@ -35,7 +35,8 @@ Text("Saldo")
 | Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `BankQuickAction`, `BankTappableIcon` e `bottomBar` |
 | Cards | `BankCard`, `BankBalanceCard`, `BankPaymentCard`, `BankVisibilityToggle`, `surfaceCard()` e `gradientCard(_:)` |
 | Gráficos | `BankBarChart` e `BankProgressBar` |
-| Campos | `BankInputField` |
+| Campos | `BankInputField` e `BankAmountField` |
+| Controles | `BankToggle`, `BankSegmentedPicker`, `BankStepper` e `BankOptionRow` |
 | Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankStatusTag` e `skeleton()` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
 
@@ -118,6 +119,12 @@ BankInputField("E-mail", text: $email, error: emailError)
 
 No `BankInputField`, o nome fica dentro do campo e sobe quando a pessoa digita. O VoiceOver lê o nome nos dois casos.
 
+Para dinheiro, `BankAmountField` recebe só números e os trata como centavos. O valor é `Decimal`:
+
+```swift
+BankAmountField("Valor", amount: $amount, size: .large, focusesOnAppear: true)
+```
+
 `BankCard` tem título e, se precisar, uma ação. Sem título, use `surfaceCard()`. `gradientCard` destaca um bloco por tela. Para o saldo, `BankBalanceCard` já vem com o botão de ocultar:
 
 ```swift
@@ -143,6 +150,22 @@ BankProgressBar("Limite usado", fraction: 0.4)
 ```
 
 Com os valores ocultos, passe `showsBars: false`: o tamanho das barras mostraria a proporção.
+
+## Controles
+
+```swift
+BankToggle("Bloquear cartão", note: "Para desbloquear, confirmamos que é você.", isOn: $isBlocked)
+
+BankSegmentedPicker("Tipo", selection: $kind, options: [
+    BankPickerOption(.all, "Todas"), BankPickerOption(.income, "Entradas")
+])
+
+BankStepper("\(installments) parcelas", value: $installments, in: 6...48, step: 6)
+
+BankOptionRow("Claro", isSelected: theme == .light) { theme = .light }
+```
+
+`BankSegmentedPicker` serve para poucas opções curtas. Para uma lista maior, use uma `BankOptionRow` por opção.
 
 ## Listas
 

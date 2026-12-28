@@ -157,6 +157,37 @@ struct FieldsPage: View {
     }
 }
 
+struct ControlsPage: View {
+    @State private var amount: Decimal = 0
+    @State private var isOn = false
+    @State private var kind = "Todas"
+    @State private var installments = 12
+
+    private let kinds = ["Todas", "Entradas", "Saídas"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            BankAmountField("Valor", amount: $amount, size: .large)
+            BankText("Centavos digitados: \(NSDecimalNumber(decimal: amount * 100).intValue)", .detail)
+        }
+        .surfaceCard()
+        BankSegmentedPicker("Tipo", selection: $kind, options: kinds.map { BankPickerOption($0, $0) })
+        BankText("Tipo escolhido: \(kind)")
+        BankStepper("\(installments) parcelas", value: $installments, in: 6...48, step: 6).surfaceCard()
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            BankToggle("Chave simples", isOn: $isOn)
+            BankToggle("Chave com apoio", note: "O apoio explica o que a chave faz.", isOn: $isOn)
+        }
+        .surfaceCard()
+        VStack(spacing: 0) {
+            ForEach(kinds, id: \.self) { option in
+                BankOptionRow("Opção \(option)", icon: .swatch, isSelected: kind == option) { kind = option }
+            }
+        }
+        .surfaceCard()
+    }
+}
+
 struct ListsPage: View {
     var body: some View {
         BankCard("Linhas") {

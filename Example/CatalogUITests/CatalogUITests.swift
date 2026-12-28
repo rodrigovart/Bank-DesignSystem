@@ -1,7 +1,7 @@
 import XCTest
 
 final class CatalogUITests: UITestCase {
-    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Listas", "Gráficos", "Conteúdo", "Avisos", "Erros"]
+    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Controles", "Listas", "Gráficos", "Conteúdo", "Avisos", "Erros"]
 
     func testEveryPageInLightAndDark() {
         capturePages(suffix: "claro")
@@ -104,6 +104,37 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
         XCTAssertGreaterThan(field.frame.midY, emptyPosition)
         XCTAssertEqual(button.frame.minY, buttonPosition, accuracy: 1)
+    }
+
+    func testAmountFieldReadsDigitsAsCents() {
+        openPage("Controles")
+        let field = app.textFields["Valor"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("123456")
+        XCTAssertTrue(app.staticTexts["Centavos digitados: 123456"].waitForExistence(timeout: 5))
+        capture("campo-de-valor")
+    }
+
+    func testChoosingAnOptionMarksOnlyThatOne() {
+        openPage("Controles")
+        let income = app.buttons["Entradas"]
+        XCTAssertTrue(income.waitForExistence(timeout: 5))
+        income.tap()
+        XCTAssertTrue(app.staticTexts["Tipo escolhido: Entradas"].waitForExistence(timeout: 5))
+        XCTAssertTrue(income.isSelected)
+        XCTAssertFalse(app.buttons["Todas"].isSelected)
+    }
+
+    /// Segurar o botão repete o passo até o limite, e não só o primeiro.
+    func testHoldingTheStepperGoesToTheLimit() {
+        openPage("Controles")
+        let increase = app.buttons["Aumentar"]
+        XCTAssertTrue(increase.waitForExistence(timeout: 5))
+        increase.press(forDuration: 4)
+        XCTAssertTrue(app.staticTexts["48 parcelas"].waitForExistence(timeout: 5))
+        XCTAssertFalse(increase.isEnabled)
+        XCTAssertTrue(app.buttons["Diminuir"].isEnabled)
     }
 
     func testSkeletonOnlySaysThatItIsLoading() {
