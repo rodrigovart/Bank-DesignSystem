@@ -20,7 +20,8 @@ public struct EmptyStateView: View {
                 IconView(icon, size: 48, relativeTo: .largeTitle)
             }
         } description: {
-            if let message { Text(message) }
+            // O cinza do sistema tem pouco contraste neste fundo.
+            if let message { Text(message).foregroundStyle(Color.textSecondary) }
         }
     }
 }

@@ -69,16 +69,36 @@ struct ButtonsPage: View {
     @State private var taps = 0
 
     var body: some View {
+        Text("Toques: \(taps)")
         Button("Continuar") { taps += 1 }
             .buttonStyle(.primary)
+        Button("Enviando") { taps += 1 }
+            .buttonStyle(.primary)
+            .buttonLoading(true)
         Button("Desativado") { taps += 1 }
             .buttonStyle(.primary)
             .disabled(true)
+        Button { taps += 1 } label: { Label("Compartilhar", icon: .share) }
+            .buttonStyle(.secondary)
+        Button("Compartilhando") { taps += 1 }
+            .buttonStyle(.secondary)
+            .buttonLoading(true)
+        Button("Secundário desativado") { taps += 1 }
+            .buttonStyle(.secondary)
+            .disabled(true)
+        HStack {
+            Button("Ver todas") { taps += 1 }
+                .buttonStyle(.text)
+            Button("Texto desativado") { taps += 1 }
+                .buttonStyle(.text)
+                .disabled(true)
+            Spacer()
+            Button { taps += 1 } label: { TappableIcon("Ajustes", icon: .settings) }
+        }
         HStack(alignment: .top) {
             QuickAction(title: "Destaque", icon: .transfer, isProminent: true) { taps += 1 }
             QuickAction(title: "Comum", icon: .card) { taps += 1 }
         }
-        Text("Toques: \(taps)")
     }
 }
 
@@ -119,7 +139,11 @@ struct ErrorsPage: View {
 
     var body: some View {
         InlineError(message: "Confira o que você digitou.")
-        ErrorStateView(message: "Não foi possível carregar.") { retries += 1 }
+        ErrorStateView(message: "Não foi possível carregar.") {
+            retries += 1
+            // Uma espera como a de uma busca de verdade, para o botão mostrar que está tentando.
+            try? await Task.sleep(for: .seconds(2))
+        }
         Text("Tentativas: \(retries)")
     }
 }

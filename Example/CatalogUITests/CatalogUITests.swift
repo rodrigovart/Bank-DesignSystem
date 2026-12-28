@@ -33,11 +33,21 @@ final class CatalogUITests: UITestCase {
 
     func testButtons() {
         openPage("Botões")
-        for button in ["Continuar", "Destaque", "Comum"] {
+        for button in ["Continuar", "Compartilhar", "Ver todas", "Ajustes", "Destaque", "Comum"] {
+            // Em telas baixas, a barra cobre o fim da página, e o toque cairia nela.
+            for _ in 0..<3 where app.buttons[button].frame.maxY > app.buttons["Ação fixa"].frame.minY { app.swipeUp() }
             app.buttons[button].tap()
         }
-        XCTAssertTrue(app.staticTexts["Toques: 3"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Desativado"].isEnabled)
+        XCTAssertTrue(app.staticTexts["Toques: 6"].waitForExistence(timeout: 5))
+        for button in ["Enviando", "Desativado", "Compartilhando", "Secundário desativado", "Texto desativado"] {
+            XCTAssertFalse(app.buttons[button].isEnabled, button)
+        }
+        app.buttons["Ação fixa"].tap()
+        XCTAssertTrue(app.buttons["O aviso fica acima da ação fixa"].waitForExistence(timeout: 5))
+        capture("aviso-acima-da-acao-fixa")
+        for button in ["Enviando", "Compartilhando"] {
+            XCTAssertEqual(app.buttons[button].value as? String, "Carregando", button)
+        }
     }
 
     func testVoiceOverReadsTheHighlightedValueWithItsName() {
@@ -63,10 +73,18 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(error.waitForNonExistence(timeout: 5))
     }
 
-    func testRetry() {
+    func testDoubleTapRetriesOnlyOnce() {
         openPage("Erros")
-        app.buttons["Tentar novamente"].tap()
+        let retry = app.buttons["Tentar novamente"]
+        retry.doubleTap()
         XCTAssertTrue(app.staticTexts["Tentativas: 1"].waitForExistence(timeout: 5))
+        capture("tentando-de-novo")
+
+        // Quando a tentativa termina, dá para tentar outra vez.
+        let isEnabled = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: retry)
+        wait(for: [isEnabled], timeout: 10)
+        retry.tap()
+        XCTAssertTrue(app.staticTexts["Tentativas: 2"].waitForExistence(timeout: 5))
     }
 
     private func capturePages(suffix: String) {
