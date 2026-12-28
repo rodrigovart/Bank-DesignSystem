@@ -35,7 +35,7 @@ Text("Saldo")
 | Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `QuickAction`, `TappableIcon` e `bottomBar` |
 | Cards | `Card`, `surfaceCard()` e `gradientCard(_:)` |
 | Campos | `InputField` |
-| Listas | `ListRow`, `IconBadge`, `DetailRow`, `StatusTag` e `skeleton()` |
+| Listas | `ListRow`, `IconBadge`, `MonogramBadge`, `DetailRow`, `StatusTag` e `skeleton()` |
 | Componentes | `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
 
 ## Paletas
@@ -119,6 +119,12 @@ InputField("E-mail", text: $email, error: emailError)
 
 ```swift
 ListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
+```
+
+Para o que tem marca própria, como um banco, `MonogramBadge` põe as letras no círculo. A cor vem de quem usa, e as letras saem em preto ou em branco, o que for mais legível:
+
+```swift
+MonogramBadge("Az", color: .blue)
 ```
 
 Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
