@@ -28,6 +28,9 @@ public extension ShapeStyle where Self == Color {
     /// Fundo suave atrás de um ícone em `brandPrimary`.
     static var brandTint: Color { brandPrimary.opacity(0.12) }
 
+    /// Fundo de um trilho ou de um controle desativado. Não serve para texto.
+    internal static var track: Color { textSecondary.opacity(0.2) }
+
     static var appBackground: Color {
         Color(PaletteColor(
             green: Shade(light: 0xF3F7F5, dark: 0x0B1210),

@@ -2,10 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Campo de valor em reais. A pessoa digita só números, que entram pela direita como centavos.
-///
-/// Usa `UITextField` porque o `TextField` do SwiftUI aplica a formatação depois da digitação,
-/// e dígitos digitados rápido se perdem no caminho.
-public struct BankAmountField: UIViewRepresentable {
+public struct BankAmountField: View {
     /// Tamanho do valor na tela.
     public enum Size: Sendable {
         /// Dentro de um formulário, com outros campos.
@@ -36,11 +33,24 @@ public struct BankAmountField: UIViewRepresentable {
         self.focusesOnAppear = focusesOnAppear
     }
 
-    public func makeCoordinator() -> Coordinator {
+    public var body: some View {
+        AmountTextField(title: title, amount: $amount, textStyle: size.textStyle, focusesOnAppear: focusesOnAppear)
+    }
+}
+
+/// Usa `UITextField` porque o `TextField` do SwiftUI aplica a formatação depois da digitação,
+/// e dígitos digitados rápido se perdem no caminho.
+private struct AmountTextField: UIViewRepresentable {
+    let title: String
+    @Binding var amount: Decimal
+    let textStyle: UIFont.TextStyle
+    let focusesOnAppear: Bool
+
+    func makeCoordinator() -> Coordinator {
         Coordinator(amount: $amount)
     }
 
-    public func makeUIView(context: Context) -> UITextField {
+    func makeUIView(context: Context) -> UITextField {
         let field = EndCaretTextField()
         field.focusesOnAppear = focusesOnAppear
         field.delegate = context.coordinator
@@ -48,13 +58,13 @@ public struct BankAmountField: UIViewRepresentable {
         field.adjustsFontForContentSizeCategory = true
         field.adjustsFontSizeToFitWidth = true
         field.minimumFontSize = 17
-        field.font = UIFontMetrics(forTextStyle: size.textStyle).scaledFont(for: boldFont)
+        field.font = UIFontMetrics(forTextStyle: textStyle).scaledFont(for: boldFont)
         field.setContentHuggingPriority(.required, for: .vertical)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return field
     }
 
-    public func updateUIView(_ field: UITextField, context: Context) {
+    func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.amount = $amount
         field.accessibilityLabel = title
         // O cinza do sistema tem pouco contraste. A cor é resolvida aqui para acompanhar a troca de modo.
@@ -69,18 +79,18 @@ public struct BankAmountField: UIViewRepresentable {
 
     private var boldFont: UIFont {
         let defaultSize = UITraitCollection(preferredContentSizeCategory: .large)
-        let size = UIFont.preferredFont(forTextStyle: size.textStyle, compatibleWith: defaultSize).pointSize
+        let size = UIFont.preferredFont(forTextStyle: textStyle, compatibleWith: defaultSize).pointSize
         return .systemFont(ofSize: size, weight: .bold)
     }
 
-    public final class Coordinator: NSObject, UITextFieldDelegate {
+    final class Coordinator: NSObject, UITextFieldDelegate {
         var amount: Binding<Decimal>
 
         init(amount: Binding<Decimal>) {
             self.amount = amount
         }
 
-        public func textField(
+        func textField(
             _ field: UITextField,
             shouldChangeCharactersIn range: NSRange,
             replacementString: String

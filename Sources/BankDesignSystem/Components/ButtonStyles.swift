@@ -9,7 +9,7 @@ public struct PrimaryButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         WideButtonLabel(configuration: configuration, color: isEnabled ? .onBrandPrimary : .textSecondary)
             .background(
-                isEnabled ? Color.brandPrimary : Color.textSecondary.opacity(0.2),
+                isEnabled ? Color.brandPrimary : Color.track,
                 in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
             )
             .opacity(configuration.isPressed ? 0.8 : 1)
