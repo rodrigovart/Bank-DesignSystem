@@ -10,11 +10,14 @@ final class CatalogUITests: UITestCase {
     }
 
     func testEveryPalette() {
+        var current = "Verde"
         for palette in ["Azul", "Roxo", "Laranja"] {
-            let picker = app.buttons["Paleta"].firstMatch
+            // O sistema junta o nome do seletor e o valor, como em "Paleta, Verde".
+            let picker = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", current)).firstMatch
             XCTAssertTrue(picker.waitForExistence(timeout: 10))
             picker.tap()
             app.buttons[palette].tap()
+            current = palette
             openPage("Botões")
             capture("botoes-\(palette)")
             app.navigationBars.buttons.firstMatch.tap()
