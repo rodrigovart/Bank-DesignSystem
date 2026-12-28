@@ -153,6 +153,13 @@ struct ListsPage: View {
             ListRow("Outro texto de mentira", subtitle: "Exemplo", icon: .tag, value: "R$ 00,00")
         }
         .skeleton()
+        HStack(spacing: Spacing.medium) {
+            IconBadge(.bank)
+            MonogramBadge("Az", color: .blue)
+            MonogramBadge("Am", color: .yellow)
+            MonogramBadge("P", color: .black)
+        }
+        .surfaceCard()
         StatusTag("Bloqueado", icon: .locked)
             .frame(maxWidth: .infinity)
             .gradientCard()
