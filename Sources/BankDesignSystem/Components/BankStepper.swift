@@ -48,7 +48,7 @@ private struct StepStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(isEnabled ? Color.brandPrimary : Color.textSecondary)
-            .background(isEnabled ? Color.brandTint : Color.textSecondary.opacity(0.12), in: Circle())
+            .background(isEnabled ? Color.brandTint : Color.track, in: Circle())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
