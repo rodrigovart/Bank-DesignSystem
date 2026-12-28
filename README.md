@@ -30,7 +30,8 @@ Text("Saldo")
 | Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `IconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
 | Textos | `textRole(_:)`, com seis papéis, `Paragraph` e `HighlightedValue` |
-| Componentes | `PrimaryButtonStyle`, `QuickAction`, `DetailRow`, `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
+| Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `QuickAction`, `TappableIcon` e `bottomBar` |
+| Componentes | `DetailRow`, `InlineError`, `ErrorStateView`, `EmptyStateView`, `Loader`, `LoadingStateView`, `OutcomeMark` e o aviso `notice(_:)` |
 
 ## Paletas
 
@@ -72,6 +73,23 @@ Paragraph("Digite um CPF, celular, e-mail ou chave aleatória.")
 | `caption` | Nota no fim de um bloco |
 
 `title` e `heading` já são títulos para o VoiceOver.
+
+## Botões
+
+```swift
+Button("Enviar") { send() }
+    .buttonStyle(.primary)
+    .buttonLoading(isSending)
+```
+
+Use `.primary` uma vez por tela, `.secondary` para o que acompanha a ação principal e `.text` dentro de um bloco. `buttonLoading` mostra a espera no `.primary` e no `.secondary`, recusa toques e avisa o VoiceOver. A trava contra dois envios continua sendo de quem faz a ação.
+
+Para deixar a ação sempre à vista, embaixo da tela:
+
+```swift
+ScrollView { content }
+    .bottomBar { Button("Continuar") { next() }.buttonStyle(.primary) }
+```
 
 ## Avisos
 
