@@ -71,6 +71,7 @@ public struct IconView: View {
 
 public extension Label where Title == Text, Icon == IconView {
     /// Com outra fonte no texto, passe o tamanho e o estilo dela: o ícone não segue o `.font` do `Label`.
+    @MainActor
     init(_ title: String, icon: BankIcon, size: CGFloat = 20, relativeTo textStyle: Font.TextStyle = .body) {
         self.init { Text(title) } icon: { IconView(icon, size: size, relativeTo: textStyle) }
     }
