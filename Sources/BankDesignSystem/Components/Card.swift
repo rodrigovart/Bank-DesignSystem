@@ -71,7 +71,7 @@ public extension View {
     /// Card em destaque, com texto branco. Um `textRole` cinza aqui dentro precisa de `foregroundStyle(.white)` antes.
     func gradientCard(_ gradient: CardGradient = .brand) -> some View {
         foregroundStyle(.white)
-            .padding(20)
+            .padding(Spacing.medium)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(gradient.fill, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }

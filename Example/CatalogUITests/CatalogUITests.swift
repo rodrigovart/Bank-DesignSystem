@@ -67,6 +67,14 @@ final class CatalogUITests: UITestCase {
         capture("campo-com-foco")
     }
 
+    func testScreenCanFocusTheField() {
+        openPage("Campos")
+        app.buttons["Preencher o nome"].tap()
+        // Sem o foco, `typeText` falha.
+        app.textFields["Nome"].typeText("Ana")
+        XCTAssertTrue(app.staticTexts["Você digitou: Ana"].waitForExistence(timeout: 5))
+    }
+
     func testSuccessNoticeGoesAwayAndErrorWaits() {
         openPage("Avisos")
         app.buttons["Mostrar sucesso"].tap()

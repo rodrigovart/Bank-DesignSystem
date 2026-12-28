@@ -124,9 +124,14 @@ struct CardsPage: View {
 struct FieldsPage: View {
     @State private var name = ""
     @State private var email = "ana@"
+    @FocusState private var isNameFocused: Bool
 
     var body: some View {
         InputField("Nome", text: $name)
+            .focused($isNameFocused)
+        // A tela que usa o campo também pode abrir o teclado, como ao aparecer.
+        Button("Preencher o nome") { isNameFocused = true }
+            .buttonStyle(.secondary)
         Text("Você digitou: \(name)").textRole(.body)
         InputField("E-mail", text: $email, error: email.hasSuffix("@") ? "Confira o e-mail." : nil)
             .keyboardType(.emailAddress)
