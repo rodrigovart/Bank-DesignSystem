@@ -245,7 +245,9 @@ struct ChartsPage: View {
         BankBarChart(items).surfaceCard()
         BankCard("Com os valores ocultos") {
             BankBarChart(
-                items.map { BankBarChartItem($0.id, icon: .tag, amount: 0, value: "R$ ••••") },
+                items.map {
+                    BankBarChartItem($0.id, icon: .tag, amount: 0, value: "R$ ••••", spokenValue: "Valor oculto")
+                },
                 showsBars: false
             )
         }
