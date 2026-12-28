@@ -27,6 +27,8 @@ public struct InputField: View {
                 .font(.title3)
                 .focused($isFocused)
                 .accessibilityLabel(title)
+                // Quem está no campo ouve o erro sem precisar passar para o próximo elemento.
+                .accessibilityHint(error ?? "")
                 .padding(Spacing.medium)
                 .frame(minHeight: 52)
                 .background {
