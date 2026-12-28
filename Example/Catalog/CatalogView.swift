@@ -34,14 +34,14 @@ struct CatalogView: View {
                     }
                     Toggle("Modo escuro", isOn: $isDark)
                 } header: {
-                    Text("Tema").sectionCaption()
+                    BankSectionTitle("Tema")
                 }
                 .listRowBackground(Color.surface)
 
                 Section {
                     ForEach(CatalogPage.allCases) { NavigationLink($0.rawValue, value: $0) }
                 } header: {
-                    Text("Componentes").sectionCaption()
+                    BankSectionTitle("Componentes")
                 }
                 .listRowBackground(Color.surface)
             }

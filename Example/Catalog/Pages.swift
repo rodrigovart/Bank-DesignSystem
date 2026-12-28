@@ -229,7 +229,8 @@ struct ContentPage: View {
             BankDetailRow(label: "Um nome comprido", value: "Um valor comprido, que ocupa mais de uma linha")
         }
         .surfaceCard()
-        Text("Título de seção").sectionCaption()
+        BankSectionTitle("Título de seção")
+        BankDivider()
         BankEmptyState("Nada por aqui", message: "O que você criar vai aparecer nesta tela.")
     }
 }

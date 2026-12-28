@@ -37,7 +37,7 @@ Text("Saldo")
 | Gráficos | `BankBarChart` e `BankProgressBar` |
 | Campos | `BankInputField` e `BankAmountField` |
 | Controles | `BankToggle`, `BankSegmentedPicker`, `BankStepper` e `BankOptionRow` |
-| Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankStatusTag` e `skeleton()` |
+| Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
 | Telas | `BankBottomSheet`, `BankStepLayout` e `BankCover` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
 
