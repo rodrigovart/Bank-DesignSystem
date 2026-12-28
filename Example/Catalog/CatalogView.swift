@@ -13,6 +13,7 @@ enum CatalogPage: String, CaseIterable, Identifiable {
     case lists = "Listas"
     case charts = "Gráficos"
     case content = "Conteúdo"
+    case sheets = "Folhas"
     case notices = "Avisos"
     case errors = "Erros"
 
@@ -33,14 +34,14 @@ struct CatalogView: View {
                     }
                     Toggle("Modo escuro", isOn: $isDark)
                 } header: {
-                    Text("Tema").sectionCaption()
+                    BankSectionTitle("Tema")
                 }
                 .listRowBackground(Color.surface)
 
                 Section {
                     ForEach(CatalogPage.allCases) { NavigationLink($0.rawValue, value: $0) }
                 } header: {
-                    Text("Componentes").sectionCaption()
+                    BankSectionTitle("Componentes")
                 }
                 .listRowBackground(Color.surface)
             }
@@ -69,6 +70,7 @@ struct CatalogView: View {
                 case .lists: ListsPage()
                 case .charts: ChartsPage()
                 case .content: ContentPage()
+                case .sheets: SheetsPage()
                 case .notices: NoticesPage(notice: $notice)
                 case .errors: ErrorsPage()
                 }

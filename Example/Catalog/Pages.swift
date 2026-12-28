@@ -229,7 +229,8 @@ struct ContentPage: View {
             BankDetailRow(label: "Um nome comprido", value: "Um valor comprido, que ocupa mais de uma linha")
         }
         .surfaceCard()
-        Text("Título de seção").sectionCaption()
+        BankSectionTitle("Título de seção")
+        BankDivider()
         BankEmptyState("Nada por aqui", message: "O que você criar vai aparecer nesta tela.")
     }
 }
@@ -255,6 +256,58 @@ struct ChartsPage: View {
             BankProgressBar("Limite usado", fraction: 0.4)
             BankProgressBar("Orçamento estourado", fraction: 1, color: .danger)
         }
+    }
+}
+
+struct SheetsPage: View {
+    @State private var isMessageShown = false
+    @State private var isChoiceShown = false
+    @State private var isStepShown = false
+    @State private var stepNotice: BankNotice?
+    @State private var isStepWorking = false
+    @State private var choice = "Conta"
+
+    var body: some View {
+        Button("Abrir recado") { isMessageShown = true }
+            .buttonStyle(.primary)
+            .bottomSheet(isPresented: $isMessageShown) {
+                BankBottomSheet("Em desenvolvimento", icon: .chart, message: "Esta área chega em uma próxima versão.") {
+                    Button("Entendi") { isMessageShown = false }.buttonStyle(.primary)
+                }
+            }
+        Button("Abrir escolha") { isChoiceShown = true }
+            .buttonStyle(.secondary)
+            .bottomSheet(isPresented: $isChoiceShown) {
+                BankBottomSheet("De onde sai?") {
+                    ForEach(["Conta", "Cartão", "Dinheiro"], id: \.self) { option in
+                        BankOptionRow(option, isSelected: choice == option) {
+                            choice = option
+                            isChoiceShown = false
+                        }
+                    }
+                }
+            }
+        BankText("Escolha: \(choice)")
+        Button("Abrir etapa") { isStepShown = true }
+            .buttonStyle(.secondary)
+            .sheet(isPresented: $isStepShown) {
+                BankStepLayout(
+                    buttonTitle: "Continuar",
+                    isWorking: isStepWorking,
+                    notice: $stepNotice,
+                    action: { isStepShown = false }
+                ) {
+                    BankText("Qual é o valor?", .title)
+                    Button("Avisar") { stepNotice = BankNotice(.failure, "O aviso fica acima do botão") }
+                        .buttonStyle(.secondary)
+                    BankToggle("Trabalhando", isOn: $isStepWorking)
+                    // Mais alto que a tela, para mostrar que o botão não rola junto.
+                    ForEach(1..<20) { BankDetailRow(label: "Linha", value: "\($0)") }
+                }
+            }
+        BankCover("Bank")
+            .frame(height: 160)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.card))
     }
 }
 

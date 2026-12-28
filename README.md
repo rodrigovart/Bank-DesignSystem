@@ -37,7 +37,8 @@ Text("Saldo")
 | Gráficos | `BankBarChart` e `BankProgressBar` |
 | Campos | `BankInputField` e `BankAmountField` |
 | Controles | `BankToggle`, `BankSegmentedPicker`, `BankStepper` e `BankOptionRow` |
-| Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankStatusTag` e `skeleton()` |
+| Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
+| Telas | `BankBottomSheet`, `BankStepLayout` e `BankCover` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
 
 Todo componente começa com `Bank`, para não se confundir com os tipos do app e do SwiftUI. Medidas, cores, estilos de botão e modificadores, como `Spacing.medium` e `.surfaceCard()`, não levam o prefixo.
@@ -180,6 +181,26 @@ BankMonogramBadge("Az", color: .blue)
 ```
 
 Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
+
+## Folhas e etapas
+
+```swift
+.bottomSheet(isPresented: $isShown) {
+    BankBottomSheet("De onde sai?") {
+        BankOptionRow("Conta", isSelected: true) { isShown = false }
+    }
+}
+```
+
+`BankBottomSheet` serve para uma escolha curta, uma confirmação ou um recado, e tem a altura do conteúdo. Um fluxo com várias etapas usa uma `sheet` comum, com um `BankStepLayout` por etapa:
+
+```swift
+BankStepLayout(buttonTitle: "Continuar", isEnabled: isValid, isWorking: isSending, action: next) {
+    BankText("Qual é o valor?", .title)
+}
+```
+
+`BankCover` cobre a tela quando o app vai para segundo plano.
 
 ## Avisos
 
