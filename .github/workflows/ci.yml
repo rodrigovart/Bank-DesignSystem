@@ -1,0 +1,64 @@
+name: CI
+
+# Compila tudo e roda os testes unitários. Os de interface rodam no QA (qa.yml).
+# Mudança que não toca no pacote nem no catálogo não usa uma máquina macOS, que é disputada.
+on:
+  pull_request:
+    paths:
+      - "Sources/**"
+      - "Tests/**"
+      - "Example/**"
+      - "Package.swift"
+      - ".github/actions/**"
+      - ".github/workflows/ci.yml"
+  push:
+    branches: [master, develop]
+    paths:
+      - "Sources/**"
+      - "Tests/**"
+      - "Example/**"
+      - "Package.swift"
+      - ".github/actions/**"
+      - ".github/workflows/ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Build e testes
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: ./.github/actions/prepare-ios
+
+      # Compila também os testes de interface, para um erro neles aparecer aqui.
+      - name: Compilar
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Example/Example.xcodeproj -scheme Catalog \
+            -destination "$DESTINATION" -derivedDataPath build CODE_SIGNING_ALLOWED=NO | xcbeautify
+
+      # `-b` liga o simulador se o início em segundo plano tiver falhado.
+      - name: Esperar o simulador
+        timeout-minutes: 15
+        run: xcrun simctl bootstatus "$SIMULATOR" -b
+
+      - name: Testar
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Example/Example.xcodeproj -scheme Catalog -skip-testing:CatalogUITests \
+            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath tests.xcresult | xcbeautify
+
+      - name: Guardar resultado dos testes
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tests.xcresult
+          path: tests.xcresult
