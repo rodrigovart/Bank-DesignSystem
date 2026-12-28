@@ -1,0 +1,37 @@
+import XCTest
+
+/// Base dos testes de interface: abre o catálogo e guarda capturas de tela.
+/// O QA publica as capturas no PR.
+class UITestCase: XCTestCase {
+    private(set) var app: XCUIApplication!
+
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(pt-BR)", "-AppleLocale", "pt_BR"]
+        app.launch()
+    }
+
+    override func tearDown() {
+        // Aqui `hasSucceeded` ainda é falso até em teste que passou: só a contagem vale.
+        if let testRun, testRun.totalFailureCount > 0 {
+            capture("falha")
+        }
+        super.tearDown()
+    }
+
+    func open(_ page: String) {
+        let link = app.buttons[page]
+        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        link.tap()
+        XCTAssertTrue(app.navigationBars[page].waitForExistence(timeout: 5), "A página \(page) não abriu")
+    }
+
+    func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
