@@ -34,7 +34,9 @@ public struct Loader: View {
 public struct LoadingStateView: View {
     let message: String
 
-    public init(_ message: String = "Carregando...") {
+    /// - Parameter message: sem reticências no fim. A auditoria de acessibilidade do sistema as recusa,
+    ///   e o movimento já mostra que a espera continua.
+    public init(_ message: String = "Carregando") {
         self.message = message
     }
 
