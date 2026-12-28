@@ -42,6 +42,29 @@ struct IconsPage: View {
     }
 }
 
+struct TextsPage: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            Text("R$ 1.234,56").textRole(.amount)
+            Text("Título da tela").textRole(.title)
+            Text("Nome da seção").textRole(.heading)
+            Text("Texto comum").textRole(.body)
+            Text("Texto de apoio").textRole(.detail)
+            Text("Nota no fim do bloco").textRole(.caption)
+        }
+        .surfaceCard()
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            HighlightedValue(label: "Total", value: "R$ 1.234,56")
+            HighlightedValue(label: "Com cor", value: "R$ 1.234.567.890,12")
+                .foregroundStyle(Color.brandPrimary)
+        }
+        .surfaceCard()
+        Paragraph("Um parágrafo tem mais de uma frase. Ele ocupa a largura toda e quebra em quantas linhas precisar.")
+        Paragraph("Este é um parágrafo de apoio, com a cor de texto secundário.")
+            .foregroundStyle(Color.textSecondary)
+    }
+}
+
 struct ButtonsPage: View {
     @State private var taps = 0
 

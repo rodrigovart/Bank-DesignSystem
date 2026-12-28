@@ -5,6 +5,7 @@ import SwiftUI
 enum CatalogPage: String, CaseIterable, Identifiable {
     case colors = "Cores"
     case icons = "Ícones"
+    case texts = "Textos"
     case buttons = "Botões"
     case content = "Conteúdo"
     case notices = "Avisos"
@@ -46,6 +47,7 @@ struct CatalogView: View {
                         switch page {
                         case .colors: ColorsPage()
                         case .icons: IconsPage()
+                        case .texts: TextsPage()
                         case .buttons: ButtonsPage()
                         case .content: ContentPage()
                         case .notices: NoticesPage(notice: $notice)
