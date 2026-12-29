@@ -12,7 +12,7 @@ No Xcode, em *File > Add Package Dependencies*, use `https://github.com/rodrigov
 packages:
   BankDesignSystem:
     url: https://github.com/rodrigovart/Bank-DesignSystem
-    from: 0.4.0
+    from: 0.4.1
 ```
 
 ```swift
