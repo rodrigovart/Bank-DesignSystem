@@ -45,6 +45,15 @@ final class CatalogUITests: UITestCase {
         capture("aviso-com-botao-letra-maxima")
     }
 
+    /// A lista no lugar das colunas não pode perder a média.
+    func testColumnChartKeepsTheAverageWithTheLargestText() {
+        app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        openPage("Colunas")
+        XCTAssertTrue(app.staticTexts["Média gasta R$ 5.404"].waitForExistence(timeout: 5))
+    }
+
     func testButtons() {
         openPage("Botões")
         for button in ["Continuar", "Compartilhar", "Apagar tudo", "Apagar alguns", "Apagar um", "Ver todas", "Ajustes", "Destaque", "Comum"] {
@@ -331,6 +340,17 @@ final class CatalogUITests: UITestCase {
         capture("rosca-com-fatia")
         slice.tap()
         XCTAssertTrue(total.waitForExistence(timeout: 5))
+    }
+
+    /// Uma fatia pequena é estreita demais para o dedo, e a linha dela não.
+    func testTappingTheLegendShowsTheShareOfASmallSlice() {
+        openPage("Rosca")
+        let row = element("Outras, R$ 60,00, 2%")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Outras, 2%"].waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Gastos, R$ 3.000,00"].waitForExistence(timeout: 5))
     }
 
     /// A tela só mostra a porcentagem no toque: o VoiceOver a ouve na legenda.

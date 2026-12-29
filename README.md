@@ -188,7 +188,7 @@ BankBarChart([
 BankProgressBar("Limite usado", fraction: 0.4)
 ```
 
-`BankDonutChart` mostra como um total se divide, em até seis fatias. O toque em uma delas mostra a porcentagem no centro. `BankColumnChart` compara períodos, com uma ou duas séries, e o toque escolhe um deles:
+`BankDonutChart` mostra como um total se divide, em até seis fatias. O toque em uma delas, ou na linha dela na legenda, mostra a porcentagem no centro. `BankColumnChart` compara períodos, com uma ou duas séries, e o toque escolhe um deles:
 
 ```swift
 BankDonutChart("Gastos", total: "R$ 2.400,00", items: [

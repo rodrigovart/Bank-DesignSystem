@@ -25,8 +25,8 @@ public struct BankDonutChartItem: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Como um total se divide, com a legenda ao lado. Tocar em uma fatia mostra a porcentagem no centro,
-/// e tocar de novo volta ao total. O VoiceOver lê a porcentagem na legenda.
+/// Como um total se divide, com a legenda ao lado. Tocar em uma fatia, ou na linha dela na legenda, mostra
+/// a porcentagem no centro, e tocar de novo volta ao total. O VoiceOver lê a porcentagem na legenda.
 ///
 /// Passe até seis itens: junte o resto em um último, como "Outras". Do sexto em diante, a cor é a mesma.
 public struct BankDonutChart: View {
@@ -97,7 +97,7 @@ public struct BankDonutChart: View {
         .contentShape(Circle())
         .onTapGesture { point in
             let tapped = Self.fraction(at: point, in: diameter).flatMap { Self.item(at: $0, in: items)?.id }
-            selectedID = tapped == selectedID ? nil : tapped
+            select(tapped)
         }
         .sensoryFeedback(.selection, trigger: selectedID)
     }
@@ -106,7 +106,7 @@ public struct BankDonutChart: View {
         let texts = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
             : AnyLayout(HStackLayout(spacing: Spacing.small))
-        return VStack(spacing: Spacing.xSmall) {
+        return VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 HStack(spacing: Spacing.small) {
                     LegendMark(icon: item.icon, color: Self.color(at: index))
@@ -120,7 +120,10 @@ public struct BankDonutChart: View {
                     }
                 }
                 .frame(minHeight: rowHeight)
-                .contentShape(.accessibility, Rectangle())
+                .padding(.vertical, Spacing.xSmall / 2)
+                .contentShape([.interaction, .accessibility], Rectangle())
+                // Uma fatia pequena é estreita demais para o dedo.
+                .onTapGesture { if showsSlices { select(item.id) } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spokenText(for: item))
             }
@@ -129,6 +132,10 @@ public struct BankDonutChart: View {
 
     /// Maior que isto, o anel não cabe em um card da tela mais estreita.
     private var diameter: CGFloat { min(scaledDiameter, 220) }
+
+    private func select(_ id: String?) {
+        selectedID = id == selectedID ? nil : id
+    }
 
     private func spokenCenter(_ selected: BankDonutChartItem?) -> String {
         guard let selected else { return "\(title), \(BankHiddenAmount.spoken(total))" }

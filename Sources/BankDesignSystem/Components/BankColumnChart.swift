@@ -78,7 +78,14 @@ public struct BankColumnChart<ID: Hashable>: View {
     public var body: some View {
         Group {
             if typeSize.isAccessibilitySize || !showsColumns {
-                VStack(spacing: 0) { ForEach(items, content: row) }
+                VStack(alignment: .leading, spacing: 0) {
+                    // O título costuma trazer o valor da média, que também fica oculto.
+                    if showsColumns, let average {
+                        BankText(average.title, .caption)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(items, content: row)
+                }
             } else {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
                     legend
