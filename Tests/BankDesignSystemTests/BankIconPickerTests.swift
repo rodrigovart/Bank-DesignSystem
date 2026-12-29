@@ -8,7 +8,7 @@ final class BankIconPickerTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(height(1, .xSmall), 44)
     }
 
-    /// Os 22 desenhos de categoria cabem na largura de um card, em um iPhone pequeno, sem passar dela.
+    /// Em um iPhone pequeno, cabem cinco por linha dentro de um card. Os 22 são só uma amostra com várias linhas.
     func testIconsWrapInsteadOfLeavingTheCard() {
         XCTAssertEqual(height(5, .large), 44, accuracy: 0.5)
         XCTAssertEqual(height(22, .large), 5 * 44 + 4 * Spacing.small, accuracy: 0.5)

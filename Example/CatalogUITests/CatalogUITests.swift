@@ -158,8 +158,9 @@ final class CatalogUITests: UITestCase {
     /// A tela só mostra o desenho: o nome precisa chegar ao VoiceOver.
     func testIconPickerReadsNamesAndMarksOnlyTheChosenOne() {
         openPage("Controles")
+        // O texto fica logo abaixo da grade: com ele à vista, ela também está.
+        scroll(to: app.staticTexts["Ícone escolhido: Presente"])
         let cart = app.buttons["Carrinho"]
-        XCTAssertTrue(cart.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Presente"].isSelected)
         cart.tap()
         XCTAssertTrue(app.staticTexts["Ícone escolhido: Carrinho"].waitForExistence(timeout: 5))
