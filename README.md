@@ -12,7 +12,7 @@ No Xcode, em *File > Add Package Dependencies*, use `https://github.com/rodrigov
 packages:
   BankDesignSystem:
     url: https://github.com/rodrigovart/Bank-DesignSystem
-    from: 0.5.0
+    from: 0.6.0
 ```
 
 ```swift
@@ -36,7 +36,7 @@ Text("Saldo")
 | Cards | `BankCard`, `BankBalanceCard`, `BankPaymentCard`, `BankVisibilityToggle`, `surfaceCard()` e `gradientCard(_:)` |
 | Gráficos | `BankBarChart` e `BankProgressBar` |
 | Campos | `BankInputField` e `BankAmountField` |
-| Controles | `BankToggle`, `BankSegmentedPicker`, `BankChipPicker`, `BankStepper` e `BankOptionRow` |
+| Controles | `BankToggle`, `BankSegmentedPicker`, `BankChipPicker`, `BankIconPicker`, `BankStepper` e `BankOptionRow` |
 | Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
 | Telas | `BankBottomSheet`, `BankStepLayout` e `BankCover` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
@@ -165,12 +165,16 @@ BankChipPicker("Banco", selection: $bank, options: [
     BankPickerOption(nil, "Todos"), BankPickerOption("azul", "Banco Azul")
 ])
 
+BankIconPicker("Ícone", selection: $category.symbol, options: symbols) { $0.icon }
+
 BankStepper("\(installments) parcelas", value: $installments, in: 6...48, step: 6)
 
 BankOptionRow("Claro", isSelected: theme == .light) { theme = .light }
 ```
 
 `BankSegmentedPicker` serve para poucas opções curtas. Quando os nomes têm tamanhos diferentes ou não cabem lado a lado, `BankChipPicker` os põe em uma fila que rola, direto sobre o fundo da tela. Para uma lista maior, use uma `BankOptionRow` por opção.
+
+No `BankIconPicker`, a escolha é pelo desenho, e todos ficam à vista dentro de um card. O nome de cada opção não aparece: ele é o que o VoiceOver lê.
 
 ## Listas
 
