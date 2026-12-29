@@ -146,6 +146,15 @@ final class CatalogUITests: UITestCase {
         capture("filtro-em-chips")
     }
 
+    func testChipPickerOpensShowingTheChosenOption() {
+        openPage("Controles")
+        let chosen = app.buttons["Junho"]
+        XCTAssertTrue(chosen.waitForExistence(timeout: 5))
+        XCTAssertTrue(chosen.isSelected)
+        XCTAssertLessThanOrEqual(chosen.frame.maxX, app.frame.maxX)
+        XCTAssertLessThan(app.buttons["Janeiro"].frame.minX, 0)
+    }
+
     /// O apoio é lido como dica. No nome, o VoiceOver o repetiria.
     func testToggleNoteIsNotPartOfItsName() {
         openPage("Controles")

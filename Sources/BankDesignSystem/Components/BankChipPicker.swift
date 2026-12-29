@@ -21,7 +21,11 @@ public struct BankChipPicker<Value: Hashable>: View {
             ScrollView(.horizontal) {
                 HStack(spacing: Spacing.small) {
                     ForEach(options) { option in
-                        Button(option.title) { selection = option.value }
+                        Button(option.title) {
+                            selection = option.value
+                            // Tocado pela metade, na beirada, o botão termina inteiro à vista, mesmo que já estivesse marcado.
+                            scroll(to: option.value, with: proxy)
+                        }
                             .buttonStyle(ChipStyle(isSelected: option.value == selection))
                             .accessibilityAddTraits(option.value == selection ? .isSelected : [])
                     }
@@ -30,14 +34,17 @@ public struct BankChipPicker<Value: Hashable>: View {
             .scrollIndicators(.hidden)
             // A fila passa pela margem da tela em vez de ser cortada nela.
             .scrollClipDisabled()
-            // Tocado pela metade, na beirada, o botão termina inteiro à vista.
-            .onChange(of: selection) { _, new in
-                withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(new) }
-            }
+            // A opção marcada fica à vista também quando a tela abre ou quando a escolha muda por fora.
+            .onAppear { proxy.scrollTo(selection) }
+            .onChange(of: selection) { _, new in scroll(to: new, with: proxy) }
         }
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
+    }
+
+    private func scroll(to value: Value, with proxy: ScrollViewProxy) {
+        withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(value) }
     }
 }
 
