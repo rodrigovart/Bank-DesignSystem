@@ -4,14 +4,19 @@ import SwiftUI
 public struct BankDetailRow: View {
     let label: String
     let value: String
-    let valueColor: Color
+    let valueColor: Color?
+    let isTotal: Bool
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    public init(label: String, value: String, valueColor: Color = .primary) {
+    @Environment(\.isOnGradient) private var isOnGradient
+
+    /// - Parameter isTotal: destaca o nome e o valor, como na soma do fim de um card.
+    public init(label: String, value: String, valueColor: Color? = nil, isTotal: Bool = false) {
         self.label = label
         self.value = value
         self.valueColor = valueColor
+        self.isTotal = isTotal
     }
 
     public var body: some View {
@@ -21,8 +26,8 @@ public struct BankDetailRow: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.medium))
 
         layout {
-            BankText(label, .detail)
-            BankText(value, .detail, color: valueColor)
+            BankText(label, isTotal ? .value : .detail)
+            BankText(value, isTotal ? .value : .detail, color: valueColor ?? (isOnGradient ? .white : .primary))
                 .multilineTextAlignment(isStacked ? .leading : .trailing)
                 .frame(maxWidth: .infinity, alignment: isStacked ? .leading : .trailing)
         }

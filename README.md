@@ -32,16 +32,25 @@ Text("Saldo")
 | Ícones | `BankIcon`, com os [Material Symbols](https://fonts.google.com/icons) do Google, usado em `BankIconView`, `Label(_:icon:)` e `Image(icon:)` |
 | Medidas | `Spacing` e `Radius` |
 | Textos | `BankText`, com nove papéis, `BankParagraph` e `BankHighlightedValue` |
-| Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `BankQuickAction`, `BankTappableIcon` e `bottomBar` |
-| Cards | `BankCard`, `BankBalanceCard`, `BankPaymentCard`, `BankVisibilityToggle`, `surfaceCard()` e `gradientCard(_:)` |
-| Gráficos | `BankBarChart` e `BankProgressBar` |
+| Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `BankQuickAction`, `BankQuickActionGrid`, `BankTappableIcon` e `bottomBar` |
+| Cards | `BankCard`, `BankBalanceCard`, `BankPaymentCard`, `BankQuestionCard`, `BankChoiceCard`, `BankFlowTotal`, `BankVisibilityToggle`, `surfaceCard()`, `insetCard()` e `gradientCard(_:)` |
+| Gráficos | `BankBarChart`, `BankDonutChart`, `BankColumnChart` e `BankProgressBar` |
 | Campos | `BankInputField` e `BankAmountField` |
-| Controles | `BankToggle`, `BankSegmentedPicker`, `BankChipPicker`, `BankIconPicker`, `BankIconChipPicker`, `BankStepper` e `BankOptionRow` |
-| Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
-| Telas | `BankBottomSheet`, `BankStepLayout` e `BankCover` |
+| Controles | `BankToggle`, `BankSegmentedPicker`, `BankChipPicker`, `BankIconPicker`, `BankIconChipPicker`, `BankDayPicker`, `BankPickerButton`, `BankCheckButton`, `BankStepper` e `BankOptionRow` |
+| Listas | `BankListRow`, `BankBudgetRow`, `BankBadge`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
+| Telas | `BankBottomSheet`, `BankStepLayout`, `BankScreenHeader`, `BankIconNote`, `BankAdaptiveRow` e `BankCover` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
 
 Todo componente começa com `Bank`, para não se confundir com os tipos do app e do SwiftUI. Medidas, cores, estilos de botão e modificadores, como `Spacing.medium` e `.surfaceCard()`, não levam o prefixo.
+
+## Acessibilidade
+
+Ela vem pronta em cada componente: nome e leitura do VoiceOver, área de toque de 44 pt, letra grande, contraste, "Reduzir movimento" e vibração. Quem usa não precisa de `accessibilityLabel` nem de ler `dynamicTypeSize`.
+
+- **Valor oculto:** ponha `BankHiddenAmount.text` no lugar do valor. O VoiceOver diz "Valor oculto", e os gráficos deixam de mostrar a proporção.
+- **O que só o app sabe** entra por parâmetro, como `spokenValue: "Saída de R$ 80,00"` em uma linha que mostra "− R$ 80,00".
+
+Todo componente aparece no catálogo, e toda página dele passa pela auditoria de acessibilidade do sistema. O `CatalogCoverageTests` falha quando um dos dois fica de fora.
 
 ## Paletas
 
@@ -138,11 +147,33 @@ BankAmountField("Valor", amount: $amount, size: .large, focusesOnAppear: true)
 ```swift
 BankBalanceCard(
     "Saldo em conta",
-    value: isHidden ? "R$ ••••" : "R$ 1.234,56",
-    spokenValue: isHidden ? "Valor oculto" : nil,
+    value: isHidden ? BankHiddenAmount.text : "R$ 1.234,56",
     isHidden: $isHidden
 )
 BankPaymentCard(brand: "Bank", kind: "Físico", lastDigits: "1234", holderName: "Ana Souza")
+```
+
+O `BankBalanceCard` aceita um conteúdo embaixo do valor. Dentro de um degradê, textos de apoio, barra de progresso e divisória ficam brancos sozinhos:
+
+```swift
+BankBalanceCard("Saldo do mês", value: "R$ 3.854,40") {
+    BankDivider()
+    BankAdaptiveRow {
+        BankFlowTotal("Entradas", value: "R$ 7.400,00", direction: .incoming)
+        BankFlowTotal("Gastos", value: "R$ 3.545,60", direction: .outgoing)
+    }
+}
+```
+
+`BankAdaptiveRow` põe os itens lado a lado, com a mesma largura, e os empilha quando não cabem. Para uma sugestão que a pessoa confirma ou recusa:
+
+```swift
+BankQuestionCard(
+    "Armazenamento é conta fixa?",
+    badge: .icon(.recurring),
+    confirm: BankCardAction("Adicionar") { add() },
+    decline: BankCardAction("Não é") { dismiss() }
+)
 ```
 
 Quem usa guarda a escolha e troca o texto. O `BankPaymentCard` só mostra os quatro últimos números.
@@ -157,7 +188,24 @@ BankBarChart([
 BankProgressBar("Limite usado", fraction: 0.4)
 ```
 
-Com os valores ocultos, passe `showsBars: false`: o tamanho das barras mostraria a proporção.
+`BankDonutChart` mostra como um total se divide, em até seis fatias. O toque em uma delas mostra a porcentagem no centro. `BankColumnChart` compara períodos, com uma ou duas séries, e o toque escolhe um deles:
+
+```swift
+BankDonutChart("Gastos", total: "R$ 2.400,00", items: [
+    BankDonutChartItem("Aluguel", icon: .housing, amount: 1800, value: "R$ 1.800,00"),
+    BankDonutChartItem("Mercado", icon: .groceries, amount: 600, value: "R$ 600,00")
+])
+
+BankColumnChart(
+    "Entradas e gastos por mês",
+    items: months,
+    series: ["Entradas", "Gastos"],
+    average: BankColumnChartAverage("Média gasta R$ 5.577,27", amount: 5577.27),
+    selection: $month
+)
+```
+
+Com os valores ocultos, os gráficos dão lugar a linhas: o tamanho do desenho mostraria a proporção.
 
 ## Controles
 
@@ -185,11 +233,27 @@ BankOptionRow("Claro", isSelected: theme == .light) { theme = .light }
 
 No `BankIconPicker`, a escolha é pelo desenho, e todos ficam à vista dentro de um card. O nome de cada opção não aparece: ele é o que o VoiceOver lê. Quando a pessoa precisa ler o nome para escolher, use `BankIconChipPicker`: desenho e nome juntos, passando para a linha de baixo o que não couber.
 
+O `BankChipPicker` aceita um ícone ou a cor de uma marca antes do nome, e a opção do `BankSegmentedPicker` aceita um apoio embaixo:
+
+```swift
+BankChipPicker("Conta", selection: $bank, options: banks) { .color(color(of: $0)) }
+
+BankSegmentedPicker("Fatura", selection: $bill, options: [
+    BankPickerOption(.open, "Aberta", note: "1º fev"), BankPickerOption(.next, "Próxima", note: "1º mar")
+])
+```
+
+Quando cada opção tem um conteúdo próprio, use um `BankChoiceCard` por opção. `BankDayPicker` escolhe um dia de 1 a 31 que vale para todos os meses. `BankCheckButton` marca um item como feito, ao lado da linha dele.
+
 ## Listas
 
 ```swift
 BankListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
+BankListRow("Banco Azul", badge: .monogram("Az", .blue), value: "R$ 860,10", showsDisclosure: true)
+BankBudgetRow("Roupa", badge: .icon(.clothing), value: "R$ 90,00", fraction: 0.75, limit: "de R$ 120,00", status: "restam R$ 30,00")
 ```
+
+O selo da linha é um `BankBadge`: `.icon`, `.alert`, em vermelho, ou `.monogram`.
 
 Para o que tem marca própria, como um banco, `BankMonogramBadge` põe as letras no círculo. A cor vem de quem usa, e as letras saem em preto ou em branco, o que for mais legível:
 
@@ -229,6 +293,8 @@ CardsView()
 
 notice = BankNotice(.success, "Cartão bloqueado")
 ```
+
+Para oferecer uma saída, como "Desfazer", passe um botão: `BankNotice(.success, "Categoria trocada", actionTitle: "Desfazer") { undo() }`.
 
 O aviso de sucesso some sozinho. O de erro espera o toque. Os dois vibram e são lidos pelo VoiceOver.
 

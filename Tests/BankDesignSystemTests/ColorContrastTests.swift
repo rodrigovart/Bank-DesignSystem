@@ -27,6 +27,11 @@ final class ColorContrastTests: XCTestCase {
                     let track = blend(.track, over: background, environment)
                     XCTAssertGreaterThanOrEqual(contrast(luminance(.textSecondary, environment), luminance(track)), 4.5, "Desativado sobre \(background), \(theme)")
                 }
+                let dangerTint = blend(.dangerTint, over: .surface, environment)
+                XCTAssertGreaterThanOrEqual(contrast(luminance(.danger, environment), luminance(dangerTint)), 4.5, "Alerta, \(theme)")
+                // Um desenho precisa de 3:1 com o fundo.
+                let series = blend(.chartSecondary, over: .surface, environment)
+                XCTAssertGreaterThanOrEqual(contrast(luminance(series), luminance(.surface, environment)), 3, "Segunda série, \(theme)")
                 let scrim = blend(.scrim, over: .white, environment)
                 XCTAssertGreaterThanOrEqual(contrast(1, luminance(scrim)), 4.5, "Selo, \(theme)")
                 for background in [Color.cardGradientStart, .cardGradientEnd, .virtualCardStart, .virtualCardEnd] {

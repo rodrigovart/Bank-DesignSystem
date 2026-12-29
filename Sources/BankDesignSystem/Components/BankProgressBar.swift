@@ -5,14 +5,16 @@ import SwiftUI
 public struct BankProgressBar: View {
     let title: String
     let fraction: Double
-    let color: Color
+    let color: Color?
 
+    @Environment(\.isOnGradient) private var isOnGradient
     @ScaledMetric(relativeTo: .subheadline) private var height = 8
 
     /// - Parameters:
     ///   - title: o que a barra mede. Não aparece na tela, só para o VoiceOver.
     ///   - fraction: de 0 a 1. Fora disso, a barra fica vazia ou cheia.
-    public init(_ title: String, fraction: Double, color: Color = .brandPrimary) {
+    ///   - color: sem ela, a barra é da cor da marca ou, em um `gradientCard`, branca.
+    public init(_ title: String, fraction: Double, color: Color? = nil) {
         self.title = title
         // Uma divisão por zero chega aqui como `nan`, que não tem largura.
         self.fraction = fraction.isNaN ? 0 : min(max(fraction, 0), 1)
@@ -21,10 +23,10 @@ public struct BankProgressBar: View {
 
     public var body: some View {
         Capsule()
-            .fill(Color.track)
+            .fill(isOnGradient ? Color.gradientTrack : .track)
             .overlay {
                 GeometryReader { bar in
-                    Capsule().fill(color).frame(width: bar.size.width * fraction)
+                    Capsule().fill(color ?? (isOnGradient ? .white : .brandPrimary)).frame(width: bar.size.width * fraction)
                 }
             }
             .clipShape(Capsule())

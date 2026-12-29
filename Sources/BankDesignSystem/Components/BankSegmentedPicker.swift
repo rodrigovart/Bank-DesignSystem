@@ -1,15 +1,19 @@
 import SwiftUI
 
 /// Uma opção de um seletor: o valor para quem usa e o nome que aparece na tela.
+/// O apoio só aparece no `BankSegmentedPicker`.
 public struct BankPickerOption<Value: Hashable>: Identifiable {
     let value: Value
     let title: String
+    let note: String?
 
     public var id: Value { value }
 
-    public init(_ value: Value, _ title: String) {
+    /// - Parameter note: apoio curto embaixo do nome, como o vencimento de uma fatura.
+    public init(_ value: Value, _ title: String, note: String? = nil) {
         self.value = value
         self.title = title
+        self.note = note
     }
 }
 
@@ -41,33 +45,14 @@ public struct BankSegmentedPicker<Value: Hashable>: View {
 
     private func segments(isStacked: Bool) -> some View {
         ForEach(options) { option in
-            Button(option.title) { selection = option.value }
+            Button { selection = option.value } label: {
+                VStack(spacing: 0) {
+                    Text(option.title)
+                    if let note = option.note { Text(note).font(TextRole.caption.font) }
+                }
+            }
                 .buttonStyle(SegmentStyle(isSelected: option.value == selection, isStacked: isStacked))
                 .accessibilityAddTraits(option.value == selection ? .isSelected : [])
-        }
-    }
-}
-
-/// Divide a largura em partes iguais. A largura ideal conta o nome mais longo em todas elas:
-/// é o que faz o `ViewThatFits` desistir da fila antes de cortar esse nome.
-private struct EqualWidthRow: Layout {
-    let spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
-        let gaps = spacing * CGFloat(max(subviews.count - 1, 0))
-        let widest = ideal.map(\.width).max() ?? 0
-        let width = proposal.width ?? widest * CGFloat(subviews.count) + gaps
-        return CGSize(width: width, height: ideal.map(\.height).max() ?? 0)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard !subviews.isEmpty else { return }
-        let gaps = spacing * CGFloat(subviews.count - 1)
-        let size = CGSize(width: (bounds.width - gaps) / CGFloat(subviews.count), height: bounds.height)
-        for (index, subview) in subviews.enumerated() {
-            let x = bounds.minX + CGFloat(index) * (size.width + spacing)
-            subview.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(size))
         }
     }
 }
@@ -87,6 +72,7 @@ private struct SegmentStyle: ButtonStyle {
             .minimumScaleFactor(isStacked ? 1 : 0.7)
             .multilineTextAlignment(.center)
             .padding(.horizontal, Spacing.small)
+            .padding(.vertical, Spacing.xSmall)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(isSelected ? Color.brandPrimary : .clear, in: shape)
             .contentShape(shape)

@@ -9,11 +9,16 @@ public struct BankMonogramBadge: View {
     let color: Color
 
     @Environment(\.self) private var environment
-    @ScaledMetric(relativeTo: .subheadline) private var diameter = 40
+    @ScaledMetric private var diameter: CGFloat
 
     public init(_ letters: String, color: Color) {
+        self.init(letters, color: color, size: .regular)
+    }
+
+    init(_ letters: String, color: Color, size: BadgeSize) {
         self.letters = letters
         self.color = color
+        _diameter = ScaledMetric(wrappedValue: size.diameter, relativeTo: size.textStyle)
     }
 
     public var body: some View {

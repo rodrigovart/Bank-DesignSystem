@@ -40,7 +40,8 @@ Não peça protocolo, camada ou opção para algo que ninguém usa. Abstração 
 
 - Sem `!`, `try!` e `fatalError`, exceto quando a falha é impossível e isso está explicado.
 - Estado de um componente é `private`. O que o app controla entra por `Binding` ou parâmetro.
-- Área de toque de 44 pt, nome para o VoiceOver e layout que resiste à maior letra do sistema.
+- **Acessibilidade é obrigação do componente, não de quem o usa.** Área de toque de 44 pt, nome e leitura do VoiceOver, layout que resiste à maior letra do sistema, vibração e valor oculto já vêm prontos. Se o app precisa de um `accessibilityLabel` ou de ler `dynamicTypeSize` para um componente funcionar, falta algo aqui: é bloqueio. O que só o app sabe entra por parâmetro, como `spokenValue`.
+- Todo componente está em uma página do catálogo, e toda página passa pela auditoria de acessibilidade. O `CatalogCoverageTests` cobra os dois.
 - Cor sozinha não carrega significado: sucesso e erro também têm ícone ou texto.
 - Animação respeita "Reduzir movimento".
 - Textos em português do Brasil. O que muda de app para app entra por parâmetro.

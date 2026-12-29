@@ -3,21 +3,54 @@ import SwiftUI
 /// Ícone dentro de um círculo suave, para reconhecer uma linha de longe. É decorativo, como o `BankIconView`.
 public struct BankIconBadge: View {
     let icon: BankIcon
+    let isAlert: Bool
+    let size: BadgeSize
 
-    @ScaledMetric(relativeTo: .subheadline) private var diameter = 40
+    @ScaledMetric private var diameter: CGFloat
 
-    public init(_ icon: BankIcon) {
+    /// - Parameter isAlert: em `danger`, para o que pede uma ação da pessoa, como reconectar um banco.
+    public init(_ icon: BankIcon, isAlert: Bool = false) {
+        self.init(icon, isAlert: isAlert, size: .regular)
+    }
+
+    init(_ icon: BankIcon, isAlert: Bool, size: BadgeSize) {
         self.icon = icon
+        self.isAlert = isAlert
+        self.size = size
+        _diameter = ScaledMetric(wrappedValue: size.diameter, relativeTo: size.textStyle)
     }
 
     public var body: some View {
-        BankIconView(icon, size: 20, relativeTo: .subheadline)
-            .foregroundStyle(Color.brandPrimary)
+        BankIconView(icon, size: size.diameter / 2, relativeTo: size.textStyle)
+            .foregroundStyle(isAlert ? Color.danger : .brandPrimary)
             .frame(width: diameter, height: diameter)
-            .background(Color.brandTint, in: Circle())
+            .background(isAlert ? Color.dangerTint : .brandTint, in: Circle())
+    }
+}
+
+/// O tamanho de um selo redondo: em uma linha ou no topo de uma tela.
+enum BadgeSize {
+    case regular, large
+
+    var diameter: CGFloat {
+        switch self {
+        case .regular: 40
+        case .large: 64
+        }
+    }
+
+    var textStyle: Font.TextStyle {
+        switch self {
+        case .regular: .subheadline
+        case .large: .largeTitle
+        }
     }
 }
 
 #Preview {
-    BankIconBadge(.groceries).padding()
+    HStack(spacing: Spacing.medium) {
+        BankIconBadge(.groceries)
+        BankIconBadge(.offline, isAlert: true)
+    }
+    .padding()
 }

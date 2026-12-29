@@ -27,8 +27,11 @@ struct ColorsPage: View {
 }
 
 struct IconsPage: View {
+    // O nome mais longo precisa caber em uma linha, também com letra grande.
+    @ScaledMetric(relativeTo: .caption) private var cellWidth = 100
+
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), alignment: .top)], spacing: Spacing.large) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: cellWidth), alignment: .top)], spacing: Spacing.large) {
             ForEach(BankIcon.allCases, id: \.self) { icon in
                 VStack(spacing: Spacing.small) {
                     BankIconView(icon, size: 32)
@@ -70,6 +73,7 @@ struct TextsPage: View {
 }
 
 struct ButtonsPage: View {
+    @State private var isHidden = false
     @State private var taps = 0
 
     var body: some View {
@@ -103,9 +107,10 @@ struct ButtonsPage: View {
                 .buttonStyle(.text)
                 .disabled(true)
             Spacer()
+            BankVisibilityToggle(isHidden: $isHidden)
             Button { taps += 1 } label: { BankTappableIcon("Ajustes", icon: .settings) }
         }
-        HStack(alignment: .top) {
+        BankQuickActionGrid {
             BankQuickAction(title: "Destaque", icon: .transfer, isProminent: true) { taps += 1 }
             BankQuickAction(title: "Comum", icon: .card) { taps += 1 }
         }
@@ -119,8 +124,7 @@ struct CardsPage: View {
     var body: some View {
         BankBalanceCard(
             "Saldo de exemplo",
-            value: isHidden ? "R$ ••••" : "R$ 1.234,56",
-            spokenValue: isHidden ? "Valor oculto" : nil,
+            value: isHidden ? BankHiddenAmount.text : "R$ 1.234,56",
             note: "Apoio embaixo do valor",
             isHidden: $isHidden
         )
@@ -228,6 +232,14 @@ struct ListsPage: View {
             BankListRow("Mercado", subtitle: "Compras", icon: .groceries, value: "− R$ 80,00")
             BankListRow("Salário", subtitle: "Entrada", icon: .salary, value: "+ R$ 5.000,00", valueColor: .income)
             BankListRow("Só com título", icon: .tag)
+            BankListRow("Banco Azul", subtitle: "Atualizado hoje", badge: .monogram("Az", .blue), value: "R$ 860,10")
+            BankListRow(
+                "Reconecte o banco", subtitle: "Sem dados novos", subtitleColor: .danger,
+                badge: .alert(.offline), showsDisclosure: true
+            )
+            BankListRow("Sem selo", subtitle: "12 jan", badge: nil, value: "R$ 38,40").insetCard()
+            BankDivider()
+            BankDetailRow(label: "Total", value: "R$ 1.234,56", isTotal: true)
             BankListRow("Um título comprido, que ocupa mais de uma linha", subtitle: "Apoio", icon: .chart, value: "R$ 1,00")
         }
         BankCard("Título de mentira") {
@@ -265,6 +277,8 @@ struct ContentPage: View {
         .surfaceCard()
         BankSectionTitle("Título de seção")
         BankDivider()
+        BankScreenHeader("Banco conectado", message: "Os lançamentos dos últimos meses estão chegando.", badge: .icon(.check))
+        BankIconNote("O app só lê os seus dados. Neste modo, não dá para fazer Pix.", icon: .locked)
         BankEmptyState("Nada por aqui", message: "O que você criar vai aparecer nesta tela.")
     }
 }
@@ -280,15 +294,188 @@ struct ChartsPage: View {
         BankBarChart(items).surfaceCard()
         BankCard("Com os valores ocultos") {
             BankBarChart(
-                items.map {
-                    BankBarChartItem($0.id, icon: .tag, amount: 0, value: "R$ ••••", spokenValue: "Valor oculto")
-                },
-                showsBars: false
+                items.map { BankBarChartItem($0.id, icon: .tag, amount: 0, value: BankHiddenAmount.text) }
             )
         }
         BankCard("Progresso") {
             BankProgressBar("Limite usado", fraction: 0.4)
             BankProgressBar("Orçamento estourado", fraction: 1, color: .danger)
+        }
+    }
+}
+
+struct DonutPage: View {
+    private let items = [
+        BankDonutChartItem("Aluguel", icon: .housing, amount: 1800, value: "R$ 1.800,00"),
+        BankDonutChartItem("Mercado", icon: .groceries, amount: 600, value: "R$ 600,00"),
+        BankDonutChartItem("Restaurante", icon: .food, amount: 240, value: "R$ 240,00"),
+        BankDonutChartItem("Transporte", icon: .transport, amount: 180, value: "R$ 180,00"),
+        BankDonutChartItem("Saúde", icon: .health, amount: 120, value: "R$ 120,00"),
+        BankDonutChartItem("Outras", icon: .other, amount: 60, value: "R$ 60,00")
+    ]
+
+    var body: some View {
+        BankCard("Para onde foi") {
+            BankDonutChart("Gastos", total: "R$ 3.000,00", items: items)
+        }
+        BankCard("Sem ícones") {
+            BankDonutChart("Total", total: "R$ 900,00", items: [
+                BankDonutChartItem("Renda fixa", amount: 600, value: "R$ 600,00"),
+                BankDonutChartItem("Ações", amount: 300, value: "R$ 300,00")
+            ])
+        }
+        BankCard("Com os valores ocultos") {
+            BankDonutChart(
+                "Gastos",
+                total: BankHiddenAmount.text,
+                items: [BankDonutChartItem("Lazer", icon: .entertainment, amount: 1, value: BankHiddenAmount.text)]
+            )
+        }
+    }
+}
+
+struct ColumnsPage: View {
+    @State private var month = 11
+    @State private var category = BankIcon.groceries
+
+    private let names = [
+        "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho",
+        "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro", "Janeiro"
+    ]
+    private let expenses = [5100, 4900, 5500, 4700, 5300, 6200, 5000, 4950, 5600, 6100, 8000, 3500]
+    private let categories: [(BankIcon, String)] = [
+        (.groceries, "Mercado"), (.food, "Restaurante"), (.transport, "Transporte"), (.entertainment, "Lazer")
+    ]
+
+    var body: some View {
+        BankPickerButton("Mês", value: names[month], icon: .calendar) { month = 0 }
+        BankColumnChart(
+            "Entradas e gastos por mês",
+            items: names.enumerated().map { index, name in
+                let income = index == 10 ? 11_100 : 7400
+                return BankColumnChartItem(
+                    index, label: String(name.prefix(1)), name: name, amounts: [Decimal(income), Decimal(expenses[index])],
+                    value: "Entradas R$ \(income), gastos R$ \(expenses[index])"
+                )
+            },
+            series: ["Entradas", "Gastos"],
+            average: BankColumnChartAverage("Média gasta R$ 5.404", amount: 5404),
+            selection: $month
+        )
+        .surfaceCard()
+        BankText("Mês escolhido: \(names[month])")
+        BankChipPicker("Categoria", selection: $category, options: categories.map { BankPickerOption($0.0, $0.1) }) {
+            .icon($0)
+        }
+        BankColumnChart(
+            "Gastos por mês",
+            items: names.suffix(6).enumerated().map { index, name in
+                BankColumnChartItem(
+                    index + 6, label: String(name.prefix(3)), name: "\(name), só gastos",
+                    amounts: [Decimal(expenses[index + 6])], value: "R$ \(expenses[index + 6])"
+                )
+            },
+            series: ["Gastos"],
+            selection: $month
+        )
+        .surfaceCard()
+    }
+}
+
+struct SummariesPage: View {
+    @State private var flow = "Entradas"
+
+    var body: some View {
+        BankBalanceCard("Saldo do mês", value: "R$ 3.854,40") {
+            BankDivider().padding(.vertical, Spacing.small)
+            BankAdaptiveRow {
+                BankFlowTotal("Entradas", value: "R$ 7.400,00", direction: .incoming)
+                BankFlowTotal("Gastos", value: "R$ 3.545,60", direction: .outgoing)
+            }
+        }
+        BankBalanceCard("Livre para gastar", value: "R$ 1.285,70", note: "Cerca de R$ 98,90 por dia") {
+            BankProgressBar("Orçamento usado", fraction: 0.68)
+            BankDetailRow(label: "Gastou", value: "R$ 3.545,60")
+        }
+        BankAdaptiveRow {
+            BankChoiceCard(isSelected: flow == "Entradas") { flow = "Entradas" } content: {
+                BankFlowTotal("Entradas", value: "R$ 7.400,00", direction: .incoming)
+            }
+            BankChoiceCard(isSelected: flow == "Gastos") { flow = "Gastos" } content: {
+                BankFlowTotal("Gastos", value: "R$ 3.545,60", direction: .outgoing)
+            }
+        }
+        BankText("Mostrando: \(flow)")
+        BankCard("Compras", note: "9 compras") { BankDetailRow(label: "Total", value: "R$ 850,65") }
+    }
+}
+
+struct BudgetPage: View {
+    @State private var isPaid = false
+    @State private var answer = "nenhuma"
+
+    var body: some View {
+        VStack(spacing: 0) {
+            BankBudgetRow(
+                "Roupa", badge: .icon(.clothing), value: "R$ 133,30", fraction: 1,
+                limit: "de R$ 120,00", status: "R$ 13,30 acima", isOver: true
+            )
+            BankBudgetRow(
+                "Assinaturas", badge: .icon(.subscriptions), value: "R$ 44,90", fraction: 0.5,
+                limit: "de R$ 90,00", status: "restam R$ 45,10", note: "R$ 23,90 ainda a pagar"
+            )
+            BankBudgetRow(
+                "Oculto", badge: .icon(.hidden), value: BankHiddenAmount.text, fraction: 0.5,
+                limit: "de \(BankHiddenAmount.text)"
+            )
+        }
+        .surfaceCard()
+        HStack(spacing: Spacing.small) {
+            BankListRow("Internet", subtitle: "Vence em 3 dias", icon: .utilities, value: "R$ 99,90")
+            BankCheckButton("Internet paga", isOn: $isPaid)
+        }
+        .surfaceCard()
+        BankQuestionCard(
+            "Armazenamento é conta fixa?",
+            message: "R$ 9,90 por volta do dia 23, há 3 meses",
+            badge: .icon(.recurring),
+            confirm: BankCardAction("Adicionar") { answer = "adicionar" },
+            decline: BankCardAction("Não é") { answer = "não é" }
+        )
+        BankText("Resposta: \(answer)")
+    }
+}
+
+struct ChoicesPage: View {
+    @State private var bank = "Azul"
+    @State private var bill = "Aberta"
+    @State private var day: Int? = 24
+    @State private var closing = 24
+
+    private let banks: [(name: String, letters: String, color: Color)] = [
+        ("Azul", "Az", .blue), ("Preto", "Pr", .black)
+    ]
+
+    var body: some View {
+        BankAdaptiveRow {
+            ForEach(banks, id: \.name) { item in
+                BankChoiceCard(isSelected: bank == item.name) { bank = item.name } content: {
+                    BankListRow(item.name, badge: .monogram(item.letters, item.color))
+                }
+            }
+        }
+        BankChipPicker("Conta", selection: $bank, options: banks.map { BankPickerOption($0.name, "Banco \($0.name)") }) { name in
+            banks.first { $0.name == name }.map { .color($0.color) }
+        }
+        BankSegmentedPicker("Fatura", selection: $bill, options: [
+            BankPickerOption("Paga", "Paga", note: "1º jan"),
+            BankPickerOption("Aberta", "Aberta", note: "1º fev"),
+            BankPickerOption("Próxima", "Próxima", note: "1º mar")
+        ])
+        BankStepper("Banco Azul, dia \(closing)", badge: .monogram("Az", .blue), value: $closing, in: 1...31).surfaceCard()
+        BankCard("Que dia a fatura fecha?") {
+            BankDayPicker("Dia do fechamento", selection: $day)
+            BankText("Dia escolhido: \(day ?? 0)")
         }
     }
 }
@@ -347,6 +534,7 @@ struct SheetsPage: View {
 
 struct NoticesPage: View {
     @Binding var notice: BankNotice?
+    @State private var undone = 0
 
     var body: some View {
         HStack(spacing: Spacing.large) {
@@ -359,6 +547,11 @@ struct NoticesPage: View {
             .frame(maxWidth: .infinity)
         Button("Mostrar sucesso") { notice = BankNotice(.success, "Cartão bloqueado") }
             .buttonStyle(.primary)
+        Button("Mostrar com botão") {
+            notice = BankNotice(.success, "Categoria trocada", actionTitle: "Desfazer") { undone += 1 }
+        }
+        .buttonStyle(.secondary)
+        BankText("Desfeitas: \(undone)")
         Button("Mostrar erro") { notice = BankNotice(.failure, "Não foi possível bloquear o cartão.") }
             .buttonStyle(.primary)
     }

@@ -72,45 +72,6 @@ private struct IconChipStyle: ButtonStyle {
     }
 }
 
-/// Põe as views lado a lado e passa para a linha de baixo a que não couber.
-private struct WrappingLayout: Layout {
-    let spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrange(subviews, within: proposal.width ?? .infinity).size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (subview, frame) in zip(subviews, arrange(subviews, within: bounds.width).frames) {
-            subview.place(
-                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                proposal: ProposedViewSize(frame.size)
-            )
-        }
-    }
-
-    private func arrange(_ subviews: Subviews, within width: CGFloat) -> (frames: [CGRect], size: CGSize) {
-        var frames: [CGRect] = []
-        var origin = CGPoint.zero
-        var lineHeight: CGFloat = 0
-        var size = CGSize.zero
-        for subview in subviews {
-            // O nome que não cabe sozinho em uma linha recebe a largura toda e quebra dentro do botão.
-            let item = subview.sizeThatFits(ProposedViewSize(width: width.isFinite ? width : nil, height: nil))
-            if origin.x > 0, origin.x + item.width > width {
-                origin = CGPoint(x: 0, y: origin.y + lineHeight + spacing)
-                lineHeight = 0
-            }
-            frames.append(CGRect(origin: origin, size: item))
-            size.width = max(size.width, origin.x + item.width)
-            lineHeight = max(lineHeight, item.height)
-            size.height = origin.y + lineHeight
-            origin.x += item.width + spacing
-        }
-        return (frames, size)
-    }
-}
-
 #Preview {
     @Previewable @State var category = "Mercado"
     let icons: KeyValuePairs<String, BankIcon> = ["Mercado": .groceries, "Restaurante": .food, "Transporte": .transport, "Presentes": .gifts]

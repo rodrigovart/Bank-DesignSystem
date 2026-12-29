@@ -1,29 +1,35 @@
 import SwiftUI
 
-/// Valor principal de uma tela, como o saldo, com o botão de ocultar. Um por tela.
-public struct BankBalanceCard: View {
+/// Valor principal de uma tela, como o saldo. Um por tela.
+///
+/// Pode ter o botão de ocultar e, embaixo, o que explica o valor, como um `BankProgressBar` ou dois `BankFlowTotal`.
+public struct BankBalanceCard<Content: View>: View {
     let title: String
     let value: String
     let spokenValue: String?
     let note: String?
-    @Binding var isHidden: Bool
+    let isHidden: Binding<Bool>?
+    let content: Content
 
     /// - Parameters:
     ///   - value: já pronto para a tela. Com os valores ocultos, passe o texto que fica no lugar, como "R$ ••••".
     ///   - spokenValue: o que o VoiceOver lê, quando os símbolos na tela não dizem nada em voz alta.
     ///   - note: apoio embaixo do valor, como a agência e a conta.
+    ///   - isHidden: sem ele, o card não tem o botão de ocultar.
     public init(
         _ title: String,
         value: String,
         spokenValue: String? = nil,
         note: String? = nil,
-        isHidden: Binding<Bool>
+        isHidden: Binding<Bool>? = nil,
+        @ViewBuilder content: () -> Content
     ) {
         self.title = title
         self.value = value
         self.spokenValue = spokenValue
         self.note = note
-        _isHidden = isHidden
+        self.isHidden = isHidden
+        self.content = content()
     }
 
     public var body: some View {
@@ -31,16 +37,28 @@ public struct BankBalanceCard: View {
             HStack {
                 BankText(title, .detail, color: .white)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                BankVisibilityToggle(isHidden: $isHidden)
+                if let isHidden { BankVisibilityToggle(isHidden: isHidden) }
             }
-            BankText(value, .amount)
-                .accessibilityLabel(spokenValue ?? value)
+            BankText(value, .amount, spokenText: spokenValue)
             if let note {
                 BankText(note, .caption, color: .white)
                     .padding(.top, Spacing.small)
             }
+            content
         }
         .gradientCard()
+    }
+}
+
+public extension BankBalanceCard where Content == EmptyView {
+    init(
+        _ title: String,
+        value: String,
+        spokenValue: String? = nil,
+        note: String? = nil,
+        isHidden: Binding<Bool>? = nil
+    ) {
+        self.init(title, value: value, spokenValue: spokenValue, note: note, isHidden: isHidden) { EmptyView() }
     }
 }
 
