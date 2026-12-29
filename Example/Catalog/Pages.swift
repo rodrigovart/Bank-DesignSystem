@@ -317,32 +317,14 @@ struct NoticesPage: View {
     // TEMPORÁRIO: variantes da investigação do `testNotices`. Sai antes da revisão.
     private let variant = UserDefaults.standard.string(forKey: "variant") ?? "controle"
 
-    @ViewBuilder private func loader(_ index: Int) -> some View {
-        switch variant {
-        case "parado":
-            // O mesmo desenho e a mesma acessibilidade, sem redesenhar.
-            Circle()
-                .trim(from: 0, to: 0.7)
-                .stroke(Color.brandPrimary, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                .padding(1.5)
-                .frame(width: 24, height: 24)
-                .accessibilityElement()
-                .accessibilityLabel("Carregador \(index)")
-                .accessibilityAddTraits(.updatesFrequently)
-        case "indicador":
-            BankLoader().accessibilityRepresentation { ProgressView().accessibilityLabel("Carregador \(index)") }
-        default:
-            BankLoader().accessibilityLabel("Carregador \(index)")
-        }
-    }
-
     var body: some View {
         // Vários de uma vez, para a falha rara aparecer mais.
         HStack(spacing: Spacing.medium) {
-            ForEach(1..<9) { loader($0) }
+            ForEach(1..<9) { _ in BankLoader() }
+            if variant == "pequeno" { Button("P") {}.buttonStyle(.plain).frame(width: 20, height: 20) }
         }
         HStack(spacing: Spacing.large) {
-            loader(0)
+            BankLoader()
             BankOutcomeMark(.success)
             BankOutcomeMark(.failure)
         }

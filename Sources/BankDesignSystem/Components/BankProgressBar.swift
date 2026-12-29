@@ -29,7 +29,7 @@ public struct BankProgressBar: View {
             }
             .clipShape(Capsule())
             .frame(height: height)
-            // Para o sistema, é um indicador de progresso, e não um desenho pequeno demais para o toque.
+            // Para o sistema, é um indicador de progresso, com o valor lido em porcentagem, e não um desenho.
             .accessibilityRepresentation {
                 ProgressView(value: fraction)
                     .accessibilityLabel(title)

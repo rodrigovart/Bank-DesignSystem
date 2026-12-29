@@ -5,11 +5,11 @@ import XCTest
 final class InvestigationUITests: UITestCase {
     func testNoticesAuditByVariant() throws {
         continueAfterFailure = true
-        let variants = ["controle", "parado", "indicador"]
+        let variants = ["controle", "pequeno"]
         let arguments = app.launchArguments
         var failures: [String: Int] = [:]
 
-        for round in 1...35 {
+        for round in 1...12 {
             for variant in variants {
                 app.terminate()
                 app.launchArguments = arguments + ["-variant", variant]
@@ -28,6 +28,6 @@ final class InvestigationUITests: UITestCase {
                 print("INVESTIGA rodada \(round) \(variant): \(issues.isEmpty ? "ok" : issues.joined(separator: " | "))")
             }
         }
-        for variant in variants { print("INVESTIGA total \(variant): \(failures[variant, default: 0]) de 35 com falha") }
+        for variant in variants { print("INVESTIGA total \(variant): \(failures[variant, default: 0]) de 12 com falha") }
     }
 }
