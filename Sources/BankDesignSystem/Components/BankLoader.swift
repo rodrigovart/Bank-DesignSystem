@@ -24,9 +24,9 @@ public struct BankLoader: View {
         }
         .padding(size / 16)
         .frame(width: size, height: size)
-        .accessibilityElement()
-        .accessibilityLabel("Carregando")
-        .accessibilityAddTraits(.updatesFrequently)
+        // Para o sistema, é um indicador de atividade. Como desenho, a área medida mudava enquanto o arco girava,
+        // e a auditoria de acessibilidade às vezes o tomava por um botão pequeno demais.
+        .accessibilityRepresentation { ProgressView().accessibilityLabel("Carregando") }
     }
 }
 
