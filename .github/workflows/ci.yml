@@ -32,7 +32,7 @@ jobs:
   tests:
     name: Build e testes
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -53,14 +53,8 @@ jobs:
       - name: Testar
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project Example/Example.xcodeproj -scheme Catalog \
-            -only-testing:CatalogUITests/InvestigationUITests \
-            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath tests.xcresult | tee raw.log | xcbeautify
-
-      # TEMPORÁRIO: só a investigação do `testNotices`. Sai antes da revisão.
-      - name: Medidas
-        if: always()
-        run: grep -a "INVESTIGA" raw.log || echo "sem medidas"
+          xcodebuild test-without-building -project Example/Example.xcodeproj -scheme Catalog -skip-testing:CatalogUITests \
+            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath tests.xcresult | xcbeautify
 
       - name: Guardar resultado dos testes
         if: failure()

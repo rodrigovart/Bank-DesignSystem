@@ -322,15 +322,7 @@ struct SheetsPage: View {
 struct NoticesPage: View {
     @Binding var notice: BankNotice?
 
-    // TEMPORÁRIO: variantes da investigação do `testNotices`. Sai antes da revisão.
-    private let variant = UserDefaults.standard.string(forKey: "variant") ?? "controle"
-
     var body: some View {
-        // Vários de uma vez, para a falha rara aparecer mais.
-        HStack(spacing: Spacing.medium) {
-            ForEach(1..<9) { _ in BankLoader() }
-            if variant == "pequeno" { Button("P") {}.buttonStyle(.plain).frame(width: 20, height: 20) }
-        }
         HStack(spacing: Spacing.large) {
             BankLoader()
             BankOutcomeMark(.success)
