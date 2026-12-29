@@ -8,6 +8,7 @@ public struct BankIconPicker<Value: Hashable>: View {
     let options: [BankPickerOption<Value>]
     let icon: (Value) -> BankIcon
 
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiatesWithoutColor
     @ScaledMetric private var scaledDiameter = 44
 
     /// - Parameters:
@@ -31,7 +32,13 @@ public struct BankIconPicker<Value: Hashable>: View {
                 Button { selection = option.value } label: {
                     BankIconView(icon(option.value), size: 22)
                 }
-                .buttonStyle(IconOptionStyle(isSelected: option.value == selection, diameter: diameter))
+                .buttonStyle(
+                    IconOptionStyle(
+                        isSelected: option.value == selection,
+                        showsRing: differentiatesWithoutColor,
+                        diameter: diameter
+                    )
+                )
                 .accessibilityLabel(option.title)
                 .accessibilityAddTraits(option.value == selection ? .isSelected : [])
             }
@@ -47,6 +54,8 @@ public struct BankIconPicker<Value: Hashable>: View {
 
 private struct IconOptionStyle: ButtonStyle {
     let isSelected: Bool
+    /// Para quem pediu ao sistema "Diferenciar sem cor": a opção marcada também ganha um anel.
+    let showsRing: Bool
     let diameter: CGFloat
 
     func makeBody(configuration: Configuration) -> some View {
@@ -54,6 +63,11 @@ private struct IconOptionStyle: ButtonStyle {
             .foregroundStyle(isSelected ? Color.onBrandPrimary : Color.brandPrimary)
             .frame(width: diameter, height: diameter)
             .background(isSelected ? Color.brandPrimary : Color.brandTint, in: Circle())
+            .overlay {
+                if isSelected && showsRing {
+                    Circle().inset(by: Spacing.xSmall).strokeBorder(Color.onBrandPrimary, lineWidth: 2)
+                }
+            }
             .contentShape(Circle())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
