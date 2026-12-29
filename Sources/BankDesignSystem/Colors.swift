@@ -31,6 +31,9 @@ public extension ShapeStyle where Self == Color {
     /// Fundo de um trilho ou de um controle desativado. Não serve para texto.
     internal static var track: Color { textSecondary.opacity(0.2) }
 
+    /// O `track` de um `gradientCard`.
+    internal static var gradientTrack: Color { .white.opacity(0.3) }
+
     static var appBackground: Color {
         Color(PaletteColor(
             green: Shade(light: 0xF3F7F5, dark: 0x0B1210),
@@ -79,6 +82,24 @@ public extension ShapeStyle where Self == Color {
     // Iguais em todas as paletas: a cor carrega o significado.
     static var income: Color { Color(Shade(light: 0x0A7A4F, dark: 0x4ADE9C)) }
     static var danger: Color { Color(Shade(light: 0xB3261E, dark: 0xFF9A90)) }
+
+    /// Fundo suave atrás de um ícone em `danger`.
+    internal static var dangerTint: Color { danger.opacity(0.1) }
+
+    /// Segunda série de um gráfico, ao lado de `brandPrimary`. Não serve para texto.
+    internal static var chartSecondary: Color { brandPrimary.opacity(0.7) }
+
+    /// Fatias de um gráfico, na ordem em que aparecem. O nome fica sempre ao lado: a cor não identifica sozinha.
+    internal static var chartSlices: [Color] {
+        [
+            Shade(light: 0x257DE0, dark: 0x257DE0), Shade(light: 0xDF5A14, dark: 0xF47230),
+            Shade(light: 0x009A78, dark: 0x00A886), Shade(light: 0xB57900, dark: 0xD99400),
+            Shade(light: 0xD9609A, dark: 0xD9699A)
+        ].map { Color($0) }
+    }
+
+    /// Da sexta fatia em diante, como "Outras".
+    internal static var chartRest: Color { Color(Shade(light: 0x5F6D67, dark: 0x8A9791)) }
 
     /// Fundo de um texto branco sobre uma imagem ou um card de qualquer cor.
     static var scrim: Color { .black.opacity(0.75) }

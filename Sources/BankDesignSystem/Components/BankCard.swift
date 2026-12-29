@@ -5,13 +5,21 @@ import SwiftUI
 /// Para um conteúdo só, sem título, `surfaceCard()` basta.
 public struct BankCard<Content: View>: View {
     let title: String
+    let note: String?
     let action: BankCardAction?
     let content: Content
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    public init(_ title: String, action: BankCardAction? = nil, @ViewBuilder content: () -> Content) {
+    /// - Parameter note: apoio ao lado do título, como "9 compras".
+    public init(
+        _ title: String,
+        note: String? = nil,
+        action: BankCardAction? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
         self.title = title
+        self.note = note
         self.action = action
         self.content = content()
     }
@@ -25,6 +33,7 @@ public struct BankCard<Content: View>: View {
             header {
                 BankText(title, .heading)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if let note { BankText(note, .caption) }
                 if let action {
                     Button(action.title, action: action.perform)
                         .buttonStyle(.text)
@@ -36,7 +45,19 @@ public struct BankCard<Content: View>: View {
     }
 }
 
-/// Ação ao lado do título de um `BankCard`, como "Ver todas".
+private struct OnGradientKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Dentro de um `gradientCard`, onde o cinza e a cor da marca não se leem.
+    var isOnGradient: Bool {
+        get { self[OnGradientKey.self] }
+        set { self[OnGradientKey.self] = newValue }
+    }
+}
+
+/// Ação de um card: ao lado do título de um `BankCard`, como "Ver todas", ou a resposta de um `BankQuestionCard`.
 public struct BankCardAction {
     let title: String
     let perform: () -> Void
@@ -67,9 +88,10 @@ public enum CardGradient: CaseIterable, Sendable {
 }
 
 public extension View {
-    /// Card em destaque, com texto branco. `detail` e `caption` são cinza: aqui dentro, passe `color: .white`.
+    /// Card em destaque, com tudo em branco: textos, barra de progresso e divisória.
     func gradientCard(_ gradient: CardGradient = .brand) -> some View {
-        foregroundStyle(.white)
+        environment(\.isOnGradient, true)
+            .foregroundStyle(.white)
             .padding(Spacing.medium)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(gradient.fill, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))

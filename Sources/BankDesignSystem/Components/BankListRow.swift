@@ -1,15 +1,18 @@
 import SwiftUI
 
-/// Linha com ícone, título e, se precisar, apoio e valor. Com letras muito grandes, o valor vai para baixo do título.
+/// Linha com um selo opcional, título e, se precisar, apoio e valor. Com letras muito grandes, o valor vai para baixo do título.
 ///
-/// O VoiceOver lê tudo junto. Para outra leitura, aplique `accessibilityElement(children: .ignore)`
-/// e um `accessibilityLabel` por fora.
+/// O VoiceOver lê tudo junto, na ordem da tela.
 public struct BankListRow: View {
     let title: String
     let subtitle: String?
-    let icon: BankIcon
+    let subtitleColor: Color?
+    let badge: BankBadge?
     let value: String?
     let valueColor: Color
+    let showsDisclosure: Bool
+    let spokenSubtitle: String?
+    let spokenValue: String?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -20,11 +23,35 @@ public struct BankListRow: View {
         value: String? = nil,
         valueColor: Color = .primary
     ) {
+        self.init(title, subtitle: subtitle, badge: .icon(icon), value: value, valueColor: valueColor)
+    }
+
+    /// - Parameters:
+    ///   - subtitleColor: `danger` para um apoio que avisa de um problema.
+    ///   - badge: `nil` deixa a linha só com os textos, como dentro de um `insetCard()`.
+    ///   - showsDisclosure: a seta de que a linha abre outra tela. Em uma `List`, o `NavigationLink` já põe a dele.
+    ///   - spokenSubtitle: o que o VoiceOver lê no lugar do apoio, como "parcela 1 de 3" para "1/3".
+    ///   - spokenValue: o que o VoiceOver lê no lugar do valor, como "Saída de R$ 80,00" para "− R$ 80,00".
+    public init(
+        _ title: String,
+        subtitle: String? = nil,
+        subtitleColor: Color? = nil,
+        badge: BankBadge?,
+        value: String? = nil,
+        valueColor: Color = .primary,
+        showsDisclosure: Bool = false,
+        spokenSubtitle: String? = nil,
+        spokenValue: String? = nil
+    ) {
         self.title = title
         self.subtitle = subtitle
-        self.icon = icon
+        self.subtitleColor = subtitleColor
+        self.badge = badge
         self.value = value
         self.valueColor = valueColor
+        self.showsDisclosure = showsDisclosure
+        self.spokenSubtitle = spokenSubtitle
+        self.spokenValue = spokenValue
     }
 
     public var body: some View {
@@ -33,24 +60,34 @@ public struct BankListRow: View {
             : AnyLayout(HStackLayout(spacing: Spacing.small))
 
         HStack(spacing: Spacing.medium) {
-            BankIconBadge(icon)
-                // Com letra grande, a largura faz mais falta ao texto do que ao ícone.
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            if let badge {
+                BadgeView(badge: badge)
+                    // Com letra grande, a largura faz mais falta ao texto do que ao selo.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            }
             texts {
                 VStack(alignment: .leading, spacing: 2) {
                     BankText(title, .label)
-                    if let subtitle { BankText(subtitle, .caption) }
+                    if let subtitle { 
+                        BankText(subtitle, .caption, color: subtitleColor, spokenText: spokenSubtitle)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let value {
-                    BankText(value, .value, color: valueColor)
+                    BankText(value, .value, color: valueColor, spokenText: spokenValue)
                         // Um valor espremido é difícil de ler: a largura é dele primeiro, e quem quebra é o título.
                         .layoutPriority(1)
                 }
             }
+            if showsDisclosure {
+                BankIconView(.disclosure, relativeTo: .subheadline)
+                    .foregroundStyle(Color.textSecondary)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            }
         }
         .padding(.vertical, Spacing.small)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

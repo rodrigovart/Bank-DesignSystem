@@ -4,11 +4,13 @@ import SwiftUI
 public struct BankDivider: View {
     private static let thickness: CGFloat = 1
 
+    @Environment(\.isOnGradient) private var isOnGradient
+
     public init() {}
 
     public var body: some View {
         Rectangle()
-            .fill(Color.track)
+            .fill(isOnGradient ? Color.gradientTrack : .track)
             .frame(height: Self.thickness)
             .accessibilityHidden(true)
     }

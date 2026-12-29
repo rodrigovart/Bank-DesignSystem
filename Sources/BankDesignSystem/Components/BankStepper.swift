@@ -3,13 +3,21 @@ import SwiftUI
 /// Número que sobe e desce em passos, como a quantidade de parcelas. Segurar o botão repete o passo.
 public struct BankStepper: View {
     let title: String
+    let badge: BankBadge?
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
 
     /// - Parameter title: já com o número, como "12 parcelas".
-    public init(_ title: String, value: Binding<Int>, in range: ClosedRange<Int>, step: Int = 1) {
+    public init(
+        _ title: String,
+        badge: BankBadge? = nil,
+        value: Binding<Int>,
+        in range: ClosedRange<Int>,
+        step: Int = 1
+    ) {
         self.title = title
+        self.badge = badge
         _value = value
         self.range = range
         self.step = step
@@ -17,9 +25,16 @@ public struct BankStepper: View {
 
     public var body: some View {
         HStack(spacing: Spacing.small) {
-            BankText(title)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: Spacing.medium) {
+                if let badge {
+                    BadgeView(badge: badge).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                }
+                BankText(title)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.accessibility, Rectangle())
+            .accessibilityElement(children: .combine)
             button("Diminuir", icon: .remove, by: -step)
             button("Aumentar", icon: .add, by: step)
         }
