@@ -50,6 +50,7 @@ public struct BankColumnChart<ID: Hashable>: View {
     @Binding var selection: ID
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiatesWithoutColor
     @ScaledMetric(relativeTo: .caption) private var plotHeight = 150
 
     /// - Parameters:
@@ -136,6 +137,12 @@ public struct BankColumnChart<ID: Hashable>: View {
                         item.id == selection ? Color.brandTint : .clear,
                         in: RoundedRectangle(cornerRadius: Spacing.small, style: .continuous)
                     )
+                    .overlay {
+                        if item.id == selection, differentiatesWithoutColor {
+                            RoundedRectangle(cornerRadius: Spacing.small, style: .continuous)
+                                .strokeBorder(Color.brandPrimary, lineWidth: 2)
+                        }
+                    }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

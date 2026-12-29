@@ -92,9 +92,9 @@ public extension ShapeStyle where Self == Color {
     /// Fatias de um gráfico, na ordem em que aparecem. O nome fica sempre ao lado: a cor não identifica sozinha.
     internal static var chartSlices: [Color] {
         [
-            Shade(light: 0x257DE0, dark: 0x257DE0), Shade(light: 0xF47230, dark: 0xF47230),
-            Shade(light: 0x00B894, dark: 0x00A886), Shade(light: 0xF2A600, dark: 0xD99400),
-            Shade(light: 0xEE7FAC, dark: 0xD9699A)
+            Shade(light: 0x257DE0, dark: 0x257DE0), Shade(light: 0xDF5A14, dark: 0xF47230),
+            Shade(light: 0x009A78, dark: 0x00A886), Shade(light: 0xB57900, dark: 0xD99400),
+            Shade(light: 0xD9609A, dark: 0xD9699A)
         ].map { Color($0) }
     }
 

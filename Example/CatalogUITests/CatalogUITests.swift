@@ -34,6 +34,15 @@ final class CatalogUITests: UITestCase {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         capturePages(suffix: "letra-maxima")
+        openPage("Avisos")
+        let show = app.buttons["Mostrar com botão"]
+        scroll(to: show)
+        show.tap()
+        let undo = app.buttons["Desfazer"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        // Ao lado da mensagem, os dois quebrariam no meio das palavras.
+        XCTAssertGreaterThanOrEqual(undo.frame.minY, app.buttons["Categoria trocada"].frame.maxY - 1)
+        capture("aviso-com-botao-letra-maxima")
     }
 
     func testButtons() {

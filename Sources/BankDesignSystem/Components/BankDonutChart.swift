@@ -53,15 +53,9 @@ public struct BankDonutChart: View {
 
     public var body: some View {
         if showsSlices {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Spacing.medium) {
-                    ring
-                    legend
-                }
-                VStack(spacing: Spacing.medium) {
-                    ring
-                    legend
-                }
+            SideBySideOrStacked(spacing: Spacing.medium) {
+                ring
+                legend
             }
         } else {
             legend
@@ -91,7 +85,13 @@ public struct BankDonutChart: View {
             }
             .padding(.horizontal, diameter * (1 - Self.innerRatio) / 2 + Spacing.small)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .accessibilityElement(children: .combine)
+            // O texto do centro encolhe para caber no anel. Quem ouve não depende desse espaço.
+            .accessibilityRepresentation {
+                Color.clear
+                    .accessibilityElement()
+                    .accessibilityLabel(spokenCenter(selected))
+                    .accessibilityAddTraits(.isStaticText)
+            }
         }
         .frame(width: diameter, height: diameter)
         .contentShape(Circle())
@@ -129,6 +129,11 @@ public struct BankDonutChart: View {
 
     /// Maior que isto, o anel não cabe em um card da tela mais estreita.
     private var diameter: CGFloat { min(scaledDiameter, 220) }
+
+    private func spokenCenter(_ selected: BankDonutChartItem?) -> String {
+        guard let selected else { return "\(title), \(BankHiddenAmount.spoken(total))" }
+        return "\(selected.name), \(Self.share(of: selected, in: items))"
+    }
 
     private func spokenText(for item: BankDonutChartItem) -> String {
         let text = "\(item.name), \(item.spokenValue)"

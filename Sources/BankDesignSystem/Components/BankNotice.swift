@@ -81,8 +81,15 @@ private struct NoticeView: View {
     let notice: BankNotice
     let dismiss: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(spacing: Spacing.small) {
+        // Lado a lado, com letras muito grandes, a mensagem e o botão quebrariam no meio das palavras.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(spacing: Spacing.small))
+
+        layout {
             Button(action: dismiss) {
                 HStack(spacing: Spacing.small) {
                     BankIconView(notice.outcome.icon, size: 24)
