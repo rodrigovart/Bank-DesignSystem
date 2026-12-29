@@ -41,6 +41,9 @@ public struct BankColumnChartAverage {
 /// Tocar em um período o escolhe: mostre os valores dele logo abaixo.
 ///
 /// Com letras muito grandes ou com os valores ocultos, as colunas dão lugar a uma lista.
+///
+/// Com muitos períodos, cada coluna fica mais estreita que os 44 pt de um toque confortável: 12 meses cabem
+/// inteiros na tela, com cerca de 26 pt cada um. Ofereça a mesma escolha em um `BankPickerButton`.
 public struct BankColumnChart<ID: Hashable>: View {
     let title: String
     let items: [BankColumnChartItem<ID>]

@@ -45,7 +45,7 @@ Todo componente começa com `Bank`, para não se confundir com os tipos do app e
 
 ## Acessibilidade
 
-Ela vem pronta em cada componente: nome e leitura do VoiceOver, área de toque de 44 pt, letra grande, contraste, "Reduzir movimento" e vibração. Quem usa não precisa de `accessibilityLabel` nem de ler `dynamicTypeSize`.
+Ela vem pronta em cada componente: nome e leitura do VoiceOver, área de toque de 44 pt, letra grande, contraste, "Reduzir movimento" e vibração. Quem usa não precisa de `accessibilityLabel` nem de ler `dynamicTypeSize`. A exceção é a largura das colunas do `BankColumnChart` com muitos períodos: ofereça a mesma escolha em um `BankPickerButton`.
 
 - **Valor oculto:** ponha `BankHiddenAmount.text` no lugar do valor. O VoiceOver diz "Valor oculto", e os gráficos deixam de mostrar a proporção.
 - **O que só o app sabe** entra por parâmetro, como `spokenValue: "Saída de R$ 80,00"` em uma linha que mostra "− R$ 80,00".
