@@ -164,10 +164,15 @@ struct ControlsPage: View {
     @State private var installments = 12
     @State private var bank = "Todos"
     @State private var month = "Junho"
+    @State private var icon = BankIcon.gifts
 
     private let kinds = ["Todas", "Entradas", "Saídas"]
     private let banks = ["Todos", "Banco Azul", "Banco Verde", "Banco Laranja", "Cooperativa Roxa"]
     private let months = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho"]
+    private let icons: [(BankIcon, String)] = [
+        (.groceries, "Carrinho"), (.food, "Talheres"), (.transport, "Carro"), (.utilities, "Raio"),
+        (.gifts, "Presente"), (.pets, "Animal"), (.travel, "Viagem"), (.music, "Música"),
+    ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
@@ -193,6 +198,11 @@ struct ControlsPage: View {
         BankText("Banco escolhido: \(bank)")
         // Abre com a última marcada: a fila já começa nela.
         BankChipPicker("Mês", selection: $month, options: months.map { BankPickerOption($0, $0) })
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            BankIconPicker("Ícone", selection: $icon, options: icons.map { BankPickerOption($0.0, $0.1) }) { $0 }
+            BankText("Ícone escolhido: \(icons.first { $0.0 == icon }?.1 ?? "")")
+        }
+        .surfaceCard()
     }
 }
 

@@ -155,6 +155,19 @@ final class CatalogUITests: UITestCase {
         XCTAssertLessThan(app.buttons["Janeiro"].frame.minX, 0)
     }
 
+    /// A tela só mostra o desenho: o nome precisa chegar ao VoiceOver.
+    func testIconPickerReadsNamesAndMarksOnlyTheChosenOne() {
+        openPage("Controles")
+        let cart = app.buttons["Carrinho"]
+        XCTAssertTrue(cart.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Presente"].isSelected)
+        cart.tap()
+        XCTAssertTrue(app.staticTexts["Ícone escolhido: Carrinho"].waitForExistence(timeout: 5))
+        XCTAssertTrue(cart.isSelected)
+        XCTAssertFalse(app.buttons["Presente"].isSelected)
+        capture("grade-de-icones")
+    }
+
     /// O apoio é lido como dica. No nome, o VoiceOver o repetiria.
     func testToggleNoteIsNotPartOfItsName() {
         openPage("Controles")
