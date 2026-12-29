@@ -33,12 +33,12 @@ final class CatalogUITests: UITestCase {
 
     func testButtons() {
         openPage("Botões")
-        for button in ["Continuar", "Compartilhar", "Ver todas", "Ajustes", "Destaque", "Comum"] {
+        for button in ["Continuar", "Compartilhar", "Apagar tudo", "Apagar alguns", "Apagar um", "Ver todas", "Ajustes", "Destaque", "Comum"] {
             // Em telas baixas, a barra cobre o fim da página, e o toque cairia nela.
             for _ in 0..<3 where app.buttons[button].frame.maxY > app.buttons["Ação fixa"].frame.minY { app.swipeUp() }
             app.buttons[button].tap()
         }
-        XCTAssertTrue(app.staticTexts["Toques: 6"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Toques: 9"].waitForExistence(timeout: 5))
         for button in ["Enviando", "Desativado", "Compartilhando", "Secundário desativado", "Texto desativado"] {
             XCTAssertFalse(app.buttons[button].isEnabled, button)
         }
@@ -167,6 +167,18 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(cart.isSelected)
         XCTAssertFalse(app.buttons["Presente"].isSelected)
         capture("grade-de-icones")
+    }
+
+    func testIconChipPickerMarksOnlyTheChosenOption() {
+        openPage("Controles")
+        scroll(to: app.staticTexts["Categoria escolhida: Presentes"])
+        let market = app.buttons["Mercado"]
+        XCTAssertTrue(app.buttons["Presentes"].isSelected)
+        market.tap()
+        XCTAssertTrue(app.staticTexts["Categoria escolhida: Mercado"].waitForExistence(timeout: 5))
+        XCTAssertTrue(market.isSelected)
+        XCTAssertFalse(app.buttons["Presentes"].isSelected)
+        capture("categorias-com-nome")
     }
 
     /// O apoio é lido como dica. No nome, o VoiceOver o repetiria.

@@ -1,5 +1,7 @@
 import SwiftUI
 
+// Um botão com `role: .destructive`, como "Apagar", fica em `danger` nos três estilos.
+
 /// Botão da ação principal de uma tela. Uma por tela.
 public struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
@@ -7,9 +9,11 @@ public struct PrimaryButtonStyle: ButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        WideButtonLabel(configuration: configuration, color: isEnabled ? .onBrandPrimary : .textSecondary)
+        // Sobre `danger`, a cor do card é a que se lê nos dois modos: branca no claro e escura no escuro.
+        let color: Color = configuration.isDestructive ? .surface : .onBrandPrimary
+        WideButtonLabel(configuration: configuration, color: isEnabled ? color : .textSecondary)
             .background(
-                isEnabled ? Color.brandPrimary : Color.track,
+                isEnabled ? configuration.accent : Color.track,
                 in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
             )
             .opacity(configuration.isPressed ? 0.8 : 1)
@@ -23,7 +27,7 @@ public struct SecondaryButtonStyle: ButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        let color = isEnabled ? Color.brandPrimary : .textSecondary
+        let color = isEnabled ? configuration.accent : .textSecondary
         let shape = RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
         WideButtonLabel(configuration: configuration, color: color)
             .overlay { shape.strokeBorder(color, lineWidth: 1.5) }
@@ -41,11 +45,16 @@ public struct TextButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(TextRole.label.font)
-            .foregroundStyle(isEnabled ? Color.brandPrimary : Color.textSecondary)
+            .foregroundStyle(isEnabled ? configuration.accent : Color.textSecondary)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
+}
+
+private extension ButtonStyleConfiguration {
+    var isDestructive: Bool { role == .destructive }
+    var accent: Color { isDestructive ? .danger : .brandPrimary }
 }
 
 /// O que o botão principal e o secundário têm em comum, inclusive a espera.
@@ -123,6 +132,9 @@ private extension EnvironmentValues {
         Button("Continuar") {}.buttonStyle(.primary).disabled(true)
         Button("Compartilhar") {}.buttonStyle(.secondary)
         Button("Ver todas") {}.buttonStyle(.text)
+        Button("Apagar", role: .destructive) {}.buttonStyle(.primary)
+        Button("Apagar", role: .destructive) {}.buttonStyle(.secondary)
+        Button("Apagar", role: .destructive) {}.buttonStyle(.text)
     }
     .padding()
 }
