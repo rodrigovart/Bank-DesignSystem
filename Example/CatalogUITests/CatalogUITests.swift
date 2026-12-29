@@ -133,6 +133,16 @@ final class CatalogUITests: UITestCase {
         XCTAssertFalse(app.buttons["Todas"].isSelected)
     }
 
+    /// O apoio é lido como dica. No nome, o VoiceOver o repetiria.
+    func testToggleNoteIsNotPartOfItsName() {
+        openPage("Controles")
+        let toggle = app.switches["Chave com apoio"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        let before = toggle.value as? String
+        toggle.switches.firstMatch.tap()
+        XCTAssertNotEqual(toggle.value as? String, before)
+    }
+
     /// Segurar o botão repete o passo até o limite, e não só o primeiro.
     func testHoldingTheStepperGoesToTheLimit() {
         openPage("Controles")

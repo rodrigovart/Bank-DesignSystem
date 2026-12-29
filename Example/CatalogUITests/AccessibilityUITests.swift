@@ -28,6 +28,8 @@ final class AccessibilityUITests: UITestCase {
         // Contraste fica com o `ColorContrastTests`, que mede a cor exata. Letra grande fica com
         // `testEveryPageWithTheLargestText`: na auditoria, o que sai da tela não pode ser medido.
         try app.performAccessibilityAudit(for: .all.subtracting([.dynamicType, .contrast])) { issue in
+            // A barra de progresso só informa: não é um controle, e ninguém toca nela.
+            if issue.auditType == .hitRegion, issue.element?.elementType == .progressIndicator { return true }
             // A mensagem do sistema não diz qual elemento falhou.
             XCTFail("\(issue.compactDescription) em '\(issue.element?.label ?? "elemento desconhecido")'")
             return true
