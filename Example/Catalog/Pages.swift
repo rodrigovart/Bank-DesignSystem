@@ -162,8 +162,10 @@ struct ControlsPage: View {
     @State private var isOn = false
     @State private var kind = "Todas"
     @State private var installments = 12
+    @State private var bank = "Todos"
 
     private let kinds = ["Todas", "Entradas", "Saídas"]
+    private let banks = ["Todos", "Banco Azul", "Banco Verde", "Banco Laranja", "Cooperativa Roxa"]
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
@@ -185,6 +187,8 @@ struct ControlsPage: View {
             }
         }
         .surfaceCard()
+        BankChipPicker("Banco", selection: $bank, options: banks.map { BankPickerOption($0, $0) })
+        BankText("Banco escolhido: \(bank)")
     }
 }
 

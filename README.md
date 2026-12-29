@@ -36,7 +36,7 @@ Text("Saldo")
 | Cards | `BankCard`, `BankBalanceCard`, `BankPaymentCard`, `BankVisibilityToggle`, `surfaceCard()` e `gradientCard(_:)` |
 | Gráficos | `BankBarChart` e `BankProgressBar` |
 | Campos | `BankInputField` e `BankAmountField` |
-| Controles | `BankToggle`, `BankSegmentedPicker`, `BankStepper` e `BankOptionRow` |
+| Controles | `BankToggle`, `BankSegmentedPicker`, `BankChipPicker`, `BankStepper` e `BankOptionRow` |
 | Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
 | Telas | `BankBottomSheet`, `BankStepLayout` e `BankCover` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
@@ -161,12 +161,16 @@ BankSegmentedPicker("Tipo", selection: $kind, options: [
     BankPickerOption(.all, "Todas"), BankPickerOption(.income, "Entradas")
 ])
 
+BankChipPicker("Banco", selection: $bank, options: [
+    BankPickerOption(nil, "Todos"), BankPickerOption("azul", "Banco Azul")
+])
+
 BankStepper("\(installments) parcelas", value: $installments, in: 6...48, step: 6)
 
 BankOptionRow("Claro", isSelected: theme == .light) { theme = .light }
 ```
 
-`BankSegmentedPicker` serve para poucas opções curtas. Para uma lista maior, use uma `BankOptionRow` por opção.
+`BankSegmentedPicker` serve para poucas opções curtas. Quando os nomes têm tamanhos diferentes ou não cabem lado a lado, `BankChipPicker` os põe em uma fila que rola, direto sobre o fundo da tela. Para uma lista maior, use uma `BankOptionRow` por opção.
 
 ## Listas
 

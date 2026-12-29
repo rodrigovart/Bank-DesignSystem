@@ -133,6 +133,19 @@ final class CatalogUITests: UITestCase {
         XCTAssertFalse(app.buttons["Todas"].isSelected)
     }
 
+    /// A última opção começa fora da tela: tocar nela rola a fila, e ela termina inteira à vista.
+    func testChipPickerScrollsToTheChosenOption() {
+        openPage("Controles")
+        let last = app.buttons["Cooperativa Roxa"]
+        XCTAssertTrue(last.waitForExistence(timeout: 5))
+        last.tap()
+        XCTAssertTrue(app.staticTexts["Banco escolhido: Cooperativa Roxa"].waitForExistence(timeout: 5))
+        XCTAssertTrue(last.isSelected)
+        XCTAssertFalse(app.buttons["Todos"].isSelected)
+        XCTAssertLessThanOrEqual(last.frame.maxX, app.frame.maxX)
+        capture("filtro-em-chips")
+    }
+
     /// O apoio é lido como dica. No nome, o VoiceOver o repetiria.
     func testToggleNoteIsNotPartOfItsName() {
         openPage("Controles")
