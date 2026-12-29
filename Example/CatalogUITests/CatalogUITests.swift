@@ -64,13 +64,13 @@ final class CatalogUITests: UITestCase {
     /// O que está oculto na tela também está para o VoiceOver.
     func testHidingTheBalanceAlsoHidesItFromVoiceOver() {
         openPage("Cards")
-        XCTAssertTrue(app.staticTexts["R$ 1.234,56"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Saldo de exemplo, R$ 1.234,56"].waitForExistence(timeout: 5))
         app.buttons["Ocultar valores"].tap()
-        XCTAssertTrue(app.staticTexts["Valor oculto"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["R$ 1.234,56"].exists)
+        XCTAssertTrue(app.staticTexts["Saldo de exemplo, Valor oculto"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Saldo de exemplo, R$ 1.234,56"].exists)
         capture("saldo-oculto")
         app.buttons["Mostrar valores"].tap()
-        XCTAssertTrue(app.staticTexts["R$ 1.234,56"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Saldo de exemplo, R$ 1.234,56"].waitForExistence(timeout: 5))
     }
 
     func testVoiceOverReadsTheProgressBar() {

@@ -13,7 +13,7 @@ public struct BankBalanceCard<Content: View>: View {
 
     /// - Parameters:
     ///   - value: já pronto para a tela. Com os valores ocultos, passe o texto que fica no lugar, como "R$ ••••".
-    ///   - spokenValue: o que o VoiceOver lê, quando os símbolos na tela não dizem nada em voz alta.
+    ///   - spokenValue: o que o VoiceOver lê, quando não é o mesmo da tela. O título vem antes.
     ///   - note: apoio embaixo do valor, como a agência e a conta.
     ///   - isHidden: sem ele, o card não tem o botão de ocultar.
     public init(
@@ -36,10 +36,12 @@ public struct BankBalanceCard<Content: View>: View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             HStack {
                 BankText(title, .detail, color: .white)
+                    // Lido junto com o valor, que sozinho não diz do que é.
+                    .accessibilityHidden(true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let isHidden { BankVisibilityToggle(isHidden: isHidden) }
             }
-            BankText(value, .amount, spokenText: spokenValue)
+            BankText(value, .amount, spokenText: "\(title), \(spokenValue ?? BankHiddenAmount.spoken(value))")
             if let note {
                 BankText(note, .caption, color: .white)
                     .padding(.top, Spacing.small)
