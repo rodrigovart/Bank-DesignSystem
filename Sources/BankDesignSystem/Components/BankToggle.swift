@@ -16,13 +16,15 @@ public struct BankToggle: View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                 BankText(title)
-                // O VoiceOver lê o apoio como dica, depois do nome e do estado.
-                if let note { BankText(note, .caption).accessibilityHidden(true) }
+                if let note { BankText(note, .caption) }
             }
             .fixedSize(horizontal: false, vertical: true)
         }
         .tint(Color.brandPrimary)
         .frame(minHeight: 44)
+        // O VoiceOver lê o apoio como dica, depois do nome e do estado. O nome é explícito porque a chave
+        // junta todos os textos dela, até os escondidos com `accessibilityHidden`.
+        .accessibilityLabel(title)
         .accessibilityHint(note ?? "")
     }
 }
