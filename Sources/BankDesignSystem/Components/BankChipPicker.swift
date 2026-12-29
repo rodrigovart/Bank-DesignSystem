@@ -7,6 +7,8 @@ public struct BankChipPicker<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [BankPickerOption<Value>]
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     /// - Parameter title: o que está sendo escolhido. Não aparece na tela, só para o VoiceOver.
     public init(_ title: String, selection: Binding<Value>, options: [BankPickerOption<Value>]) {
         self.title = title
@@ -29,7 +31,9 @@ public struct BankChipPicker<Value: Hashable>: View {
             // A fila passa pela margem da tela em vez de ser cortada nela.
             .scrollClipDisabled()
             // Tocado pela metade, na beirada, o botão termina inteiro à vista.
-            .onChange(of: selection) { _, new in withAnimation { proxy.scrollTo(new) } }
+            .onChange(of: selection) { _, new in
+                withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(new) }
+            }
         }
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
