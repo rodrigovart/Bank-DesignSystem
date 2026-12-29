@@ -90,6 +90,12 @@ struct ButtonsPage: View {
         Button("Secundário desativado") { taps += 1 }
             .buttonStyle(.secondary)
             .disabled(true)
+        Button("Apagar tudo", role: .destructive) { taps += 1 }
+            .buttonStyle(.primary)
+        Button("Apagar alguns", role: .destructive) { taps += 1 }
+            .buttonStyle(.secondary)
+        Button(role: .destructive) { taps += 1 } label: { Label("Apagar um", icon: .delete) }
+            .buttonStyle(.text)
         HStack {
             Button("Ver todas") { taps += 1 }
                 .buttonStyle(.text)
@@ -165,6 +171,7 @@ struct ControlsPage: View {
     @State private var bank = "Todos"
     @State private var month = "Junho"
     @State private var icon = BankIcon.gifts
+    @State private var category = BankIcon.gifts
 
     private let kinds = ["Todas", "Entradas", "Saídas"]
     private let banks = ["Todos", "Banco Azul", "Banco Verde", "Banco Laranja", "Cooperativa Roxa"]
@@ -172,6 +179,10 @@ struct ControlsPage: View {
     private let icons: [(BankIcon, String)] = [
         (.groceries, "Carrinho"), (.food, "Talheres"), (.transport, "Carro"), (.utilities, "Raio"),
         (.gifts, "Presente"), (.pets, "Animal"), (.travel, "Viagem"), (.music, "Música"),
+    ]
+    private let categories: [(BankIcon, String)] = [
+        (.groceries, "Mercado"), (.food, "Restaurante"), (.transport, "Transporte"), (.gifts, "Presentes"),
+        (.music, "Um nome comprido, que ocupa a linha toda"),
     ]
 
     var body: some View {
@@ -201,6 +212,11 @@ struct ControlsPage: View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
             BankIconPicker("Ícone", selection: $icon, options: icons.map { BankPickerOption($0.0, $0.1) }) { $0 }
             BankText("Ícone escolhido: \(icons.first { $0.0 == icon }?.1 ?? "")")
+        }
+        .surfaceCard()
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            BankIconChipPicker("Categoria", selection: $category, options: categories.map { BankPickerOption($0.0, $0.1) }) { $0 }
+            BankText("Categoria escolhida: \(categories.first { $0.0 == category }?.1 ?? "")")
         }
         .surfaceCard()
     }

@@ -36,7 +36,7 @@ Text("Saldo")
 | Cards | `BankCard`, `BankBalanceCard`, `BankPaymentCard`, `BankVisibilityToggle`, `surfaceCard()` e `gradientCard(_:)` |
 | Gráficos | `BankBarChart` e `BankProgressBar` |
 | Campos | `BankInputField` e `BankAmountField` |
-| Controles | `BankToggle`, `BankSegmentedPicker`, `BankChipPicker`, `BankIconPicker`, `BankStepper` e `BankOptionRow` |
+| Controles | `BankToggle`, `BankSegmentedPicker`, `BankChipPicker`, `BankIconPicker`, `BankIconChipPicker`, `BankStepper` e `BankOptionRow` |
 | Listas | `BankListRow`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
 | Telas | `BankBottomSheet`, `BankStepLayout` e `BankCover` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
@@ -99,6 +99,13 @@ Button("Enviar") { send() }
 ```
 
 Use `.primary` uma vez por tela, `.secondary` para o que acompanha a ação principal e `.text` dentro de um bloco. `buttonLoading` mostra a espera no `.primary` e no `.secondary`, recusa toques e avisa o VoiceOver. A trava contra dois envios continua sendo de quem faz a ação.
+
+Uma ação que apaga ou desfaz usa o papel do próprio SwiftUI, e fica em vermelho nos três estilos:
+
+```swift
+Button("Apagar categoria", role: .destructive) { delete() }
+    .buttonStyle(.text)
+```
 
 Para deixar a ação sempre à vista, embaixo da tela:
 
@@ -167,6 +174,8 @@ BankChipPicker("Banco", selection: $bank, options: [
 
 BankIconPicker("Ícone", selection: $category.symbol, options: symbols) { $0.icon }
 
+BankIconChipPicker("Categoria", selection: $categoryID, options: categories) { icon(for: $0) }
+
 BankStepper("\(installments) parcelas", value: $installments, in: 6...48, step: 6)
 
 BankOptionRow("Claro", isSelected: theme == .light) { theme = .light }
@@ -174,7 +183,7 @@ BankOptionRow("Claro", isSelected: theme == .light) { theme = .light }
 
 `BankSegmentedPicker` serve para poucas opções curtas. Quando os nomes têm tamanhos diferentes ou não cabem lado a lado, `BankChipPicker` os põe em uma fila que rola, direto sobre o fundo da tela. Para uma lista maior, use uma `BankOptionRow` por opção.
 
-No `BankIconPicker`, a escolha é pelo desenho, e todos ficam à vista dentro de um card. O nome de cada opção não aparece: ele é o que o VoiceOver lê.
+No `BankIconPicker`, a escolha é pelo desenho, e todos ficam à vista dentro de um card. O nome de cada opção não aparece: ele é o que o VoiceOver lê. Quando a pessoa precisa ler o nome para escolher, use `BankIconChipPicker`: desenho e nome juntos, passando para a linha de baixo o que não couber.
 
 ## Listas
 
