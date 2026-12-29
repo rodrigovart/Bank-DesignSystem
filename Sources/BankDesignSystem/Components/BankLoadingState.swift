@@ -15,6 +15,8 @@ public struct BankLoadingState: View {
             BankLoader(size: 40)
                 .accessibilityHidden(true)
             BankText(message, .detail)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

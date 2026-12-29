@@ -12,6 +12,11 @@ enum CatalogPage: String, CaseIterable, Identifiable {
     case controls = "Controles"
     case lists = "Listas"
     case charts = "Gráficos"
+    case donut = "Rosca"
+    case columns = "Colunas"
+    case summaries = "Resumos"
+    case budget = "Orçamento"
+    case choices = "Escolhas"
     case content = "Conteúdo"
     case sheets = "Folhas"
     case notices = "Avisos"
@@ -69,6 +74,11 @@ struct CatalogView: View {
                 case .controls: ControlsPage()
                 case .lists: ListsPage()
                 case .charts: ChartsPage()
+                case .donut: DonutPage()
+                case .columns: ColumnsPage()
+                case .summaries: SummariesPage()
+                case .budget: BudgetPage()
+                case .choices: ChoicesPage()
                 case .content: ContentPage()
                 case .sheets: SheetsPage()
                 case .notices: NoticesPage(notice: $notice)

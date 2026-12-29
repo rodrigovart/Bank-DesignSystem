@@ -21,6 +21,14 @@ public extension View {
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }
 
+    /// Bloco dentro de um card, como os lançamentos de uma categoria aberta.
+    func insetCard() -> some View {
+        padding(.horizontal, Spacing.medium)
+            .padding(.vertical, Spacing.small)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.appBackground, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+    }
+
     /// Sombra do que flutua sobre a tela, como um aviso.
     func floatingShadow() -> some View {
         shadow(color: .black.opacity(0.2), radius: 12, y: 4)

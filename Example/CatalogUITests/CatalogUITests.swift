@@ -1,10 +1,15 @@
 import XCTest
 
 final class CatalogUITests: UITestCase {
-    private let pages = ["Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Controles", "Listas", "Gráficos", "Conteúdo", "Folhas", "Avisos", "Erros"]
+    private let pages = [
+        "Cores", "Ícones", "Textos", "Botões", "Cards", "Campos", "Controles", "Listas", "Gráficos", "Rosca", "Colunas",
+        "Resumos", "Orçamento", "Escolhas", "Conteúdo", "Folhas", "Avisos", "Erros"
+    ]
 
     func testEveryPageInLightAndDark() {
         capturePages(suffix: "claro")
+        // A lista ficou rolada até a última página, e a chave está no alto.
+        for _ in 0..<4 where !app.switches["Modo escuro"].isHittable { app.swipeDown() }
         app.switches["Modo escuro"].switches.firstMatch.tap()
         capturePages(suffix: "escuro")
     }
@@ -29,16 +34,34 @@ final class CatalogUITests: UITestCase {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         capturePages(suffix: "letra-maxima")
+        openPage("Avisos")
+        let show = app.buttons["Mostrar com botão"]
+        scroll(to: show)
+        show.tap()
+        let undo = app.buttons["Desfazer"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        // Ao lado da mensagem, os dois quebrariam no meio das palavras.
+        XCTAssertGreaterThanOrEqual(undo.frame.minY, app.buttons["Categoria trocada"].frame.maxY - 1)
+        capture("aviso-com-botao-letra-maxima")
+    }
+
+    /// A lista no lugar das colunas não pode perder a média.
+    func testColumnChartKeepsTheAverageWithTheLargestText() {
+        app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        openPage("Colunas")
+        XCTAssertTrue(app.staticTexts["Média gasta R$ 5.404"].waitForExistence(timeout: 5))
     }
 
     func testButtons() {
         openPage("Botões")
-        for button in ["Continuar", "Compartilhar", "Ver todas", "Ajustes", "Destaque", "Comum"] {
+        for button in ["Continuar", "Compartilhar", "Apagar tudo", "Apagar alguns", "Apagar um", "Ver todas", "Ajustes", "Destaque", "Comum"] {
             // Em telas baixas, a barra cobre o fim da página, e o toque cairia nela.
             for _ in 0..<3 where app.buttons[button].frame.maxY > app.buttons["Ação fixa"].frame.minY { app.swipeUp() }
             app.buttons[button].tap()
         }
-        XCTAssertTrue(app.staticTexts["Toques: 6"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Toques: 9"].waitForExistence(timeout: 5))
         for button in ["Enviando", "Desativado", "Compartilhando", "Secundário desativado", "Texto desativado"] {
             XCTAssertFalse(app.buttons[button].isEnabled, button)
         }
@@ -59,13 +82,13 @@ final class CatalogUITests: UITestCase {
     /// O que está oculto na tela também está para o VoiceOver.
     func testHidingTheBalanceAlsoHidesItFromVoiceOver() {
         openPage("Cards")
-        XCTAssertTrue(app.staticTexts["R$ 1.234,56"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Saldo de exemplo, R$ 1.234,56"].waitForExistence(timeout: 5))
         app.buttons["Ocultar valores"].tap()
-        XCTAssertTrue(app.staticTexts["Valor oculto"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["R$ 1.234,56"].exists)
+        XCTAssertTrue(app.staticTexts["Saldo de exemplo, Valor oculto"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Saldo de exemplo, R$ 1.234,56"].exists)
         capture("saldo-oculto")
         app.buttons["Mostrar valores"].tap()
-        XCTAssertTrue(app.staticTexts["R$ 1.234,56"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Saldo de exemplo, R$ 1.234,56"].waitForExistence(timeout: 5))
     }
 
     func testVoiceOverReadsTheProgressBar() {
@@ -167,6 +190,18 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(cart.isSelected)
         XCTAssertFalse(app.buttons["Presente"].isSelected)
         capture("grade-de-icones")
+    }
+
+    func testIconChipPickerMarksOnlyTheChosenOption() {
+        openPage("Controles")
+        scroll(to: app.staticTexts["Categoria escolhida: Presentes"])
+        let market = app.buttons["Mercado"]
+        XCTAssertTrue(app.buttons["Presentes"].isSelected)
+        market.tap()
+        XCTAssertTrue(app.staticTexts["Categoria escolhida: Mercado"].waitForExistence(timeout: 5))
+        XCTAssertTrue(market.isSelected)
+        XCTAssertFalse(app.buttons["Presentes"].isSelected)
+        capture("categorias-com-nome")
     }
 
     /// O apoio é lido como dica. No nome, o VoiceOver o repetiria.
@@ -280,6 +315,113 @@ final class CatalogUITests: UITestCase {
         XCTAssertTrue(error.waitForNonExistence(timeout: 5))
     }
 
+    func testNoticeButtonActsOnceAndClosesTheNotice() {
+        openPage("Avisos")
+        app.buttons["Mostrar com botão"].tap()
+        let undo = app.buttons["Desfazer"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        capture("aviso-com-botao")
+        undo.tap()
+        XCTAssertTrue(app.staticTexts["Desfeitas: 1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
+    }
+
+    /// O toque na fatia mostra a parte dela, e o segundo toque volta ao total.
+    func testTappingASliceShowsItsShare() {
+        openPage("Rosca")
+        let total = app.staticTexts["Gastos, R$ 3.000,00"]
+        XCTAssertTrue(total.waitForExistence(timeout: 5))
+        // O aluguel começa no alto e ocupa mais de meia volta: o lado direito do anel é dele. O texto fica no centro.
+        // A posição é guardada: depois do toque, o texto que serviu de referência não existe mais.
+        let point = CGVector(dx: total.frame.midX + 58, dy: total.frame.midY)
+        let slice = app.coordinate(withNormalizedOffset: .zero).withOffset(point)
+        slice.tap()
+        XCTAssertTrue(app.staticTexts["Aluguel, 60%"].waitForExistence(timeout: 5))
+        capture("rosca-com-fatia")
+        slice.tap()
+        XCTAssertTrue(total.waitForExistence(timeout: 5))
+    }
+
+    /// Uma fatia pequena é estreita demais para o dedo, e a linha dela não.
+    func testTappingTheLegendShowsTheShareOfASmallSlice() {
+        openPage("Rosca")
+        let row = element("Outras, R$ 60,00, 2%")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Outras, 2%"].waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Gastos, R$ 3.000,00"].waitForExistence(timeout: 5))
+    }
+
+    /// A tela só mostra a porcentagem no toque: o VoiceOver a ouve na legenda.
+    func testVoiceOverReadsTheShareInTheLegendUnlessHidden() {
+        openPage("Rosca")
+        XCTAssertTrue(element("Mercado, R$ 600,00, 20%").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("Lazer, Valor oculto").exists)
+    }
+
+    func testColumnChartSelectsTheTappedMonth() {
+        openPage("Colunas")
+        let december = app.buttons["Dezembro"]
+        XCTAssertTrue(december.waitForExistence(timeout: 5))
+        XCTAssertEqual(december.value as? String, "Entradas R$ 11100, gastos R$ 8000")
+        december.tap()
+        XCTAssertTrue(app.staticTexts["Mês escolhido: Dezembro"].waitForExistence(timeout: 5))
+        XCTAssertTrue(december.isSelected)
+        XCTAssertFalse(app.buttons["Janeiro"].isSelected)
+    }
+
+    func testChoiceCardMarksOnlyTheChosenOne() {
+        openPage("Resumos")
+        let expenses = app.buttons["Gastos, R$ 3.545,60"]
+        XCTAssertTrue(expenses.waitForExistence(timeout: 5))
+        expenses.tap()
+        XCTAssertTrue(app.staticTexts["Mostrando: Gastos"].waitForExistence(timeout: 5))
+        XCTAssertTrue(expenses.isSelected)
+        XCTAssertFalse(app.buttons["Entradas, R$ 7.400,00"].isSelected)
+    }
+
+    func testBudgetPageChecksAndAnswers() {
+        openPage("Orçamento")
+        let check = app.buttons["Internet paga"]
+        XCTAssertTrue(check.waitForExistence(timeout: 5))
+        XCTAssertFalse(check.isSelected)
+        check.tap()
+        XCTAssertTrue(check.isSelected)
+        scroll(to: app.staticTexts["Resposta: nenhuma"])
+        app.buttons["Não é"].tap()
+        XCTAssertTrue(app.staticTexts["Resposta: não é"].waitForExistence(timeout: 5))
+    }
+
+    /// Quem usa o pacote só troca o texto: a leitura vem do componente.
+    func testVoiceOverNeverReadsTheDotsOfAHiddenAmount() {
+        for page in ["Cards", "Gráficos", "Rosca", "Orçamento"] {
+            openPage(page)
+            if page == "Cards" { app.buttons["Ocultar valores"].tap() }
+            let hidden = NSPredicate(format: "label CONTAINS %@", "Valor oculto")
+            XCTAssertTrue(app.descendants(matching: .any).matching(hidden).firstMatch.waitForExistence(timeout: 5), page)
+            let dots = NSPredicate(format: "label CONTAINS %@", "R$ ••••")
+            XCTAssertEqual(app.descendants(matching: .any).matching(dots).count, 0, page)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+    }
+
+    func testPickerButtonReadsWhatIsBeingChosen() {
+        openPage("Colunas")
+        app.buttons["Mês: Janeiro"].tap()
+        XCTAssertTrue(app.buttons["Mês: Fevereiro"].waitForExistence(timeout: 5))
+    }
+
+    func testDayPickerMarksOnlyTheChosenDay() {
+        openPage("Escolhas")
+        scroll(to: app.staticTexts["Dia escolhido: 24"])
+        app.buttons["Dia 9"].tap()
+        XCTAssertTrue(app.staticTexts["Dia escolhido: 9"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Dia 9"].isSelected)
+        XCTAssertFalse(app.buttons["Dia 24"].isSelected)
+        capture("dia-do-mes")
+    }
+
     func testDoubleTapRetriesOnlyOnce() {
         openPage("Erros")
         let retry = app.buttons["Tentar novamente"]
@@ -292,6 +434,10 @@ final class CatalogUITests: UITestCase {
         wait(for: [isEnabled], timeout: 10)
         retry.tap()
         XCTAssertTrue(app.staticTexts["Tentativas: 2"].waitForExistence(timeout: 5))
+    }
+
+    private func element(_ label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
     private func capturePages(suffix: String) {

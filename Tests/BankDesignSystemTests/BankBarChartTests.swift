@@ -8,6 +8,11 @@ final class BankBarChartTests: XCTestCase {
         XCTAssertEqual(BankBarChart.upperBound(of: [item("A", 10), item("B", 40), item("C", 20)]), 60)
     }
 
+    func testBarNeverHasNegativeWidth() {
+        XCTAssertEqual(BankBarChart.fraction(-10, of: 40), 0)
+        XCTAssertEqual(BankBarChart.fraction(10, of: 40), 0.25)
+    }
+
     func testScaleHasAnEndWithoutValues() {
         XCTAssertEqual(BankBarChart.upperBound(of: []), 1)
         XCTAssertEqual(BankBarChart.upperBound(of: [item("A", 0)]), 1)

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Marca grande de resultado, para o topo de um comprovante ou de uma tela final.
-/// É decorativa: ponha ao lado um texto com o resultado, que é o que o VoiceOver lê.
+/// Ao aparecer, o aparelho vibra. O desenho é decorativo: ponha ao lado um texto com o resultado, que é o que o VoiceOver lê.
 public struct BankOutcomeMark: View {
     let outcome: BankOutcome
 
@@ -21,6 +21,7 @@ public struct BankOutcomeMark: View {
             } animation: { scale in
                 scale == 1 ? .bouncy(duration: 0.6) : nil
             }
+            .sensoryFeedback(outcome.feedback, trigger: hasAppeared)
             .task { hasAppeared = true }
     }
 }

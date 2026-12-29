@@ -6,15 +6,37 @@ public struct BankNotice: Identifiable, Equatable, Sendable {
     public let id = UUID()
     public let outcome: BankOutcome
     public let message: String
+    let action: Action?
+
+    struct Action: Sendable {
+        let title: String
+        let perform: @MainActor @Sendable () -> Void
+    }
 
     public init(_ outcome: BankOutcome, _ message: String) {
         self.outcome = outcome
         self.message = message
+        action = nil
     }
 
-    /// Tempo para ler: no mínimo 4 segundos, e mais para uma mensagem longa.
+    /// Com um botão ao lado, como "Desfazer". O toque nele também fecha o aviso.
+    public init(
+        _ outcome: BankOutcome,
+        _ message: String,
+        actionTitle: String,
+        action: @escaping @MainActor @Sendable () -> Void
+    ) {
+        self.outcome = outcome
+        self.message = message
+        self.action = Action(title: actionTitle, perform: action)
+    }
+
+    /// Cada aviso tem o seu `id`: o mesmo `id` é o mesmo aviso.
+    public static func == (first: BankNotice, second: BankNotice) -> Bool { first.id == second.id }
+
+    /// Tempo para ler: no mínimo 4 segundos, e mais para uma mensagem longa ou para decidir se toca no botão.
     var readingTime: Duration {
-        .seconds(max(4, Double(message.count) / 10))
+        .seconds(max(action == nil ? 4 : 8, Double(message.count) / 10))
     }
 }
 
@@ -59,20 +81,37 @@ private struct NoticeView: View {
     let notice: BankNotice
     let dismiss: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        Button(action: dismiss) {
-            HStack(spacing: Spacing.small) {
-                BankIconView(notice.outcome.icon, size: 24)
-                    .foregroundStyle(notice.outcome.color)
-                BankText(notice.message, .label)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        // Lado a lado, com letras muito grandes, a mensagem e o botão quebrariam no meio das palavras.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(spacing: Spacing.small))
+
+        layout {
+            Button(action: dismiss) {
+                HStack(spacing: Spacing.small) {
+                    BankIconView(notice.outcome.icon, size: 24)
+                        .foregroundStyle(notice.outcome.color)
+                    BankText(notice.message, .label)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contentShape(Rectangle())
             }
-            .surfaceCard()
-            .floatingShadow()
+            .buttonStyle(.plain)
+            .accessibilityHint("Toque para fechar o aviso")
+            if let action = notice.action {
+                Button(action.title) {
+                    dismiss()
+                    action.perform()
+                }
+                .buttonStyle(.text)
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Toque para fechar o aviso")
+        .surfaceCard()
+        .floatingShadow()
     }
 }
 
