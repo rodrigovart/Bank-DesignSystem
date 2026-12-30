@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Linha com um selo opcional, título e, se precisar, apoio e valor. Com letras muito grandes, o valor vai para baixo do título.
 ///
-/// O VoiceOver lê tudo junto, na ordem da tela.
+/// O VoiceOver lê tudo junto, na ordem da tela. Em um `brandCard` ou em um `gradientCard`, todos os textos têm a cor do card:
+/// verde e vermelho não se leem sobre a cor de um banco.
 public struct BankListRow: View {
     let title: String
     let subtitle: String?
@@ -15,6 +16,7 @@ public struct BankListRow: View {
     let spokenValue: String?
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.cardInk) private var cardInk
 
     public init(
         _ title: String,
@@ -69,20 +71,20 @@ public struct BankListRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     BankText(title, .label)
                     if let subtitle { 
-                        BankText(subtitle, .caption, color: subtitleColor, spokenText: spokenSubtitle)
+                        BankText(subtitle, .caption, color: cardInk ?? subtitleColor, spokenText: spokenSubtitle)
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let value {
-                    BankText(value, .value, color: valueColor, spokenText: spokenValue)
+                    BankText(value, .value, color: cardInk ?? valueColor, spokenText: spokenValue)
                         // Um valor espremido é difícil de ler: a largura é dele primeiro, e quem quebra é o título.
                         .layoutPriority(1)
                 }
             }
             if showsDisclosure {
                 BankIconView(.disclosure, relativeTo: .subheadline)
-                    .foregroundStyle(Color.textSecondary)
+                    .foregroundStyle(cardInk ?? Color.textSecondary)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }

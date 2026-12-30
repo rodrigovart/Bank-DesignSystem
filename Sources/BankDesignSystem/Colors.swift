@@ -31,8 +31,8 @@ public extension ShapeStyle where Self == Color {
     /// Fundo de um trilho ou de um controle desativado. Não serve para texto.
     internal static var track: Color { textSecondary.opacity(0.2) }
 
-    /// O `track` de um `gradientCard`.
-    internal static var gradientTrack: Color { .white.opacity(0.3) }
+    /// O `track` de um card colorido, a partir da cor do texto dele.
+    internal static func track(on ink: Color?) -> Color { ink?.opacity(0.3) ?? track }
 
     static var appBackground: Color {
         Color(PaletteColor(
@@ -106,6 +106,37 @@ public extension ShapeStyle where Self == Color {
 
     static var virtualCardStart: Color { Color(Shade(light: 0x2B3A55, dark: 0x2B3A55)) }
     static var virtualCardEnd: Color { Color(Shade(light: 0x121A2B, dark: 0x121A2B)) }
+}
+
+extension BankBrand {
+    /// Do começo ao fim do degradê. É a cor da marca, escurecida quando o texto branco não se leria sobre ela.
+    var cardColors: [Color] {
+        let (start, end): (UInt32, UInt32) = switch self {
+        case .itau: (0xB35400, 0x8F4300)
+        case .nubank: (0x820AD1, 0x6808A7)
+        case .c6: (0xFFE45C, 0xFFED95)
+        case .mercadoPago: (0x0071A8, 0x005A86)
+        case .inter: (0xB84A00, 0x933B00)
+        case .bancoDoBrasil: (0xF8D117, 0xFAE168)
+        case .bradesco: (0xCC092F, 0xA30726)
+        case .caixa: (0x005CA9, 0x004A87)
+        case .santander: (0xD50000, 0xAA0000)
+        case .xp: (0x2B2B2B, 0x121212)
+        case .btg: (0x0A2C7A, 0x001E61)
+        case .sicredi: (0x2E7D32, 0x256428)
+        case .sicoob: (0x00645C, 0x004A44)
+        case .stone: (0x007A4D, 0x00623E)
+        }
+        return [start, end].map { Color(Shade(light: $0, dark: $0)) }
+    }
+
+    /// Preto só sobre o amarelo.
+    var cardInk: Color {
+        switch self {
+        case .c6, .bancoDoBrasil: .black
+        case .itau, .nubank, .mercadoPago, .inter, .bradesco, .caixa, .santander, .xp, .btg, .sicredi, .sicoob, .stone: .white
+        }
+    }
 }
 
 /// Uma cor nos modos claro e escuro, no formato `0xRRGGBB`.

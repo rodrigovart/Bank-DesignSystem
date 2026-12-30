@@ -7,13 +7,13 @@ public struct BankProgressBar: View {
     let fraction: Double
     let color: Color?
 
-    @Environment(\.isOnGradient) private var isOnGradient
+    @Environment(\.cardInk) private var cardInk
     @ScaledMetric(relativeTo: .subheadline) private var height = 8
 
     /// - Parameters:
     ///   - title: o que a barra mede. Não aparece na tela, só para o VoiceOver.
     ///   - fraction: de 0 a 1. Fora disso, a barra fica vazia ou cheia.
-    ///   - color: sem ela, a barra é da cor da marca ou, em um `gradientCard`, branca.
+    ///   - color: sem ela, a barra é da cor da marca ou, em um card colorido, a do texto dele.
     public init(_ title: String, fraction: Double, color: Color? = nil) {
         self.title = title
         // Uma divisão por zero chega aqui como `nan`, que não tem largura.
@@ -23,10 +23,10 @@ public struct BankProgressBar: View {
 
     public var body: some View {
         Capsule()
-            .fill(isOnGradient ? Color.gradientTrack : .track)
+            .fill(Color.track(on: cardInk))
             .overlay {
                 GeometryReader { bar in
-                    Capsule().fill(color ?? (isOnGradient ? .white : .brandPrimary)).frame(width: bar.size.width * fraction)
+                    Capsule().fill(color ?? cardInk ?? .brandPrimary).frame(width: bar.size.width * fraction)
                 }
             }
             .clipShape(Capsule())

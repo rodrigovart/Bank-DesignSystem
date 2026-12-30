@@ -136,6 +136,33 @@ final class CatalogUITests: UITestCase {
         XCTAssertEqual(button.frame.minY, buttonPosition, accuracy: 1)
     }
 
+    func testCodeFieldPutsTheDashesAndDeletesInTheMiddle() {
+        openPage("Campos")
+        let field = app.textFields["Código"]
+        scroll(to: field)
+        field.tap()
+        field.typeText("abcd2345")
+        XCTAssertEqual(field.value as? String, "ABCD-2345")
+        capture("campo-de-codigo")
+        // O cursor vai para o começo com um toque: o simulador ignora as setas do teclado.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).tap()
+        field.typeText("wxyzk")
+        XCTAssertEqual(field.value as? String, "WXYZ-KABC-D234", "O que passa do tamanho é ignorado")
+        // Tira o K e, atravessando o traço, o Z: o traço não pode prender o cursor.
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2))
+        XCTAssertEqual(field.value as? String, "WXYA-BCD2-34")
+        field.typeText("p")
+        XCTAssertEqual(field.value as? String, "WXYP-ABCD-234")
+    }
+
+    func testBankCards() {
+        openPage("Listas")
+        let bank = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Outro banco'")).firstMatch
+        scroll(to: bank)
+        app.swipeUp(velocity: .slow)
+        capture("cartoes-dos-bancos")
+    }
+
     func testAmountFieldReadsDigitsAsCents() {
         openPage("Controles")
         let field = app.textFields["Valor"]
