@@ -144,11 +144,14 @@ final class CatalogUITests: UITestCase {
         field.typeText("abcd2345")
         XCTAssertEqual(field.value as? String, "ABCD-2345")
         capture("campo-de-codigo")
-        // Passa pelo traço: ele não pode voltar sozinho e prender o cursor.
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5))
-        XCTAssertEqual(field.value as? String, "ABC")
-        field.typeText("defghjkmnpqr")
-        XCTAssertEqual(field.value as? String, "ABCD-EFGH-JKMN", "O que passa do tamanho é ignorado")
+        // Logo depois do traço: apagar leva a letra de antes, e o cursor fica no lugar dela.
+        field.typeText(String(repeating: XCUIKeyboardKey.leftArrow.rawValue, count: 4))
+        field.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertEqual(field.value as? String, "ABC2-345")
+        field.typeText("x")
+        XCTAssertEqual(field.value as? String, "ABCX-2345")
+        field.typeText("efghjkmnpqr")
+        XCTAssertEqual(field.value as? String, "ABCX-EFGH-JKMN", "O que passa do tamanho é ignorado")
     }
 
     func testBankCards() {
