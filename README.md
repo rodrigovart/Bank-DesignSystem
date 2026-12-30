@@ -37,7 +37,7 @@ Text("Saldo")
 | Gráficos | `BankBarChart`, `BankDonutChart`, `BankColumnChart` e `BankProgressBar` |
 | Campos | `BankInputField`, `BankCodeField` e `BankAmountField` |
 | Controles | `BankToggle`, `BankSegmentedPicker`, `BankChipPicker`, `BankIconPicker`, `BankIconChipPicker`, `BankDayPicker`, `BankPickerButton`, `BankCheckButton`, `BankStepper` e `BankOptionRow` |
-| Listas | `BankListRow`, `BankBudgetRow`, `BankBadge`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
+| Listas | `BankListRow`, `BankBudgetRow`, `BankBadge`, `BankIconBadge`, `BankMonogramBadge`, `BankBrandBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
 | Telas | `BankBottomSheet`, `BankStepLayout`, `BankScreenHeader`, `BankIconNote`, `BankAdaptiveRow` e `BankCover` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
 
@@ -265,7 +265,7 @@ BankListRow("Banco Azul", badge: .monogram("Az", .blue), value: "R$ 860,10", sho
 BankBudgetRow("Roupa", badge: .icon(.clothing), value: "R$ 90,00", fraction: 0.75, limit: "de R$ 120,00", status: "restam R$ 30,00")
 ```
 
-O selo da linha é um `BankBadge`: `.icon`, `.alert`, em vermelho, ou `.monogram`.
+O selo da linha é um `BankBadge`: `.icon`, `.alert`, em vermelho, `.monogram` ou `.brand`, com o logo de um banco.
 
 Para o que tem marca própria, como um banco, `BankMonogramBadge` põe as letras no círculo. A cor vem de quem usa, e as letras saem em preto ou em branco, o que for mais legível:
 
@@ -273,18 +273,29 @@ Para o que tem marca própria, como um banco, `BankMonogramBadge` põe as letras
 BankMonogramBadge("Az", color: .blue)
 ```
 
-`BankBrand(name:)` reconhece o banco pelo nome que veio da conexão e dá a cor dele, ou `nil` se o pacote não o conhece. `brandCard(_:)` põe o conteúdo sobre essa cor, com os textos em branco ou em preto, o que for legível. O círculo das letras acompanha:
+`BankBrand(name:)` reconhece o banco pelo nome que veio da conexão, ou devolve `nil`. O selo `.brand` mostra o logo quando o pacote tem um e, sem ele, as iniciais na cor do banco. `brandCard(_:)` põe o conteúdo sobre essa cor, com os textos em branco ou em preto, o que for legível:
 
 ```swift
 let brand = BankBrand(name: "Nubank")
 VStack(alignment: .leading) {
-    BankListRow("Nubank", subtitle: "Atualizado hoje", badge: .monogram("Nu", brand?.color ?? .blue))
+    BankListRow("Nubank", subtitle: "Atualizado hoje", badge: brand.map { .brand($0, initials: "Nu") } ?? .monogram("Nu", .blue))
     BankListRow("Conta", subtitle: "Saldo da conta", badge: nil, value: "R$ 860,10")
 }
 .brandCard(brand)
 ```
 
-O pacote não traz logos: são marcas dos bancos, e copiá-los pede autorização.
+Só entra logo com origem e licença conhecidas. Estes vieram do Wikimedia Commons em 30/12/2026, todos marcados lá como domínio público por serem desenhos simples:
+
+| Banco | Arquivo | Mudança |
+|---|---|---|
+| Itaú | [Itaú Unibanco logo 2023](https://commons.wikimedia.org/wiki/File:Ita%C3%BA_Unibanco_logo_2023.svg) | |
+| Nubank | [Nubank logo 2021](https://commons.wikimedia.org/wiki/File:Nubank_logo_2021.svg) | |
+| C6 | [Logo C6 Bank](https://commons.wikimedia.org/wiki/File:Logo_C6_Bank.svg) | Só o "C6" |
+| Inter | [Logo do banco Inter (2023)](https://commons.wikimedia.org/wiki/File:Logo_do_banco_Inter_%282023%29.svg) | Só o nome |
+| Santander | [Banco santander logo](https://commons.wikimedia.org/wiki/File:Banco_santander_logo.svg) | Só o símbolo |
+| XP | [Logotipo da XP Investimentos](https://commons.wikimedia.org/wiki/File:Logotipo_da_XP_Investimentos.svg) | |
+
+Domínio público aqui trata do direito autoral. Os logos continuam sendo marcas dos bancos e servem só para identificar cada um: este pacote não tem ligação com nenhum deles.
 
 Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
 

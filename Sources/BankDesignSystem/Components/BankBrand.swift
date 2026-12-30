@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Um banco que o pacote reconhece pelo nome, com a cor dele. O pacote não traz logos: são marcas dos bancos.
+/// Um banco que o pacote reconhece pelo nome, com a cor dele e, quando há um de uso livre, o logo.
 ///
-/// Banco novo entra como `case`, com a cor em `Colors.swift`.
+/// Banco novo entra como `case`, com a cor em `Colors.swift`. Um logo só entra com a origem e a licença no README.
 public enum BankBrand: String, CaseIterable, Sendable {
     case itau, nubank, c6, mercadoPago, inter, bancoDoBrasil, bradesco, caixa, santander, xp, btg, sicredi, sicoob, stone
 
@@ -23,8 +23,12 @@ public enum BankBrand: String, CaseIterable, Sendable {
         }
     }
 
-    /// Para o `BankMonogramBadge` fora do cartão.
-    public var color: Color { cardColors[0] }
+    var logo: Image? {
+        switch self {
+        case .itau, .nubank, .c6, .inter, .santander, .xp: Image(rawValue, bundle: .module)
+        case .mercadoPago, .bancoDoBrasil, .bradesco, .caixa, .btg, .sicredi, .sicoob, .stone: nil
+        }
+    }
 }
 
 private extension [String] {

@@ -59,10 +59,26 @@ final class BankBrandTests: XCTestCase {
     /// O círculo na cor do banco sumiria sobre o cartão da mesma cor.
     func testTheInitialsStandOutOnTheCardOfTheBank() throws {
         for brand in [BankBrand.nubank, .c6] {
-            let badge = BankMonogramBadge("Nu", color: brand.color)
+            let badge = BankMonogramBadge("Nu", color: brand.cardColors[0])
             let expected = BankMonogramBadge("Nu", color: brand.cardInk)
             XCTAssertEqual(try png(badge, brand), try png(expected, brand), brand.rawValue)
             XCTAssertNotEqual(try png(badge, brand), try png(Color.clear.frame(width: 1, height: 1), brand), brand.rawValue)
+        }
+    }
+
+    func testEveryDeclaredLogoIsInThePackage() {
+        for brand in BankBrand.allCases {
+            XCTAssertEqual(brand.logo != nil, UIImage(named: brand.rawValue, in: .module, with: nil) != nil, brand.rawValue)
+        }
+    }
+
+    func testTheBadgeHasTheSameSizeAsTheOthers() throws {
+        for size in [DynamicTypeSize.large, .accessibility5] {
+            let icon = ImageRenderer(content: BankIconBadge(.tag).environment(\.dynamicTypeSize, size)).uiImage
+            for brand in [BankBrand.itau, .bradesco] {
+                let badge = BankBrandBadge(brand, initials: "Ab").environment(\.dynamicTypeSize, size)
+                XCTAssertEqual(try XCTUnwrap(ImageRenderer(content: badge).uiImage).size, try XCTUnwrap(icon).size, "\(brand) \(size)")
+            }
         }
     }
 
