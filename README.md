@@ -33,11 +33,11 @@ Text("Saldo")
 | Medidas | `Spacing` e `Radius` |
 | Textos | `BankText`, com nove papéis, `BankParagraph` e `BankHighlightedValue` |
 | Botões | Estilos `.primary`, `.secondary` e `.text`, `buttonLoading(_:)`, `BankQuickAction`, `BankQuickActionGrid`, `BankTappableIcon` e `bottomBar` |
-| Cards | `BankCard`, `BankBalanceCard`, `BankPaymentCard`, `BankQuestionCard`, `BankChoiceCard`, `BankFlowTotal`, `BankVisibilityToggle`, `surfaceCard()`, `insetCard()` e `gradientCard(_:)` |
+| Cards | `BankCard`, `BankBalanceCard`, `BankPaymentCard`, `BankCodeCard`, `BankQuestionCard`, `BankChoiceCard`, `BankFlowTotal`, `BankVisibilityToggle`, `surfaceCard()`, `insetCard()`, `gradientCard(_:)` e `brandCard(_:)` |
 | Gráficos | `BankBarChart`, `BankDonutChart`, `BankColumnChart` e `BankProgressBar` |
-| Campos | `BankInputField` e `BankAmountField` |
+| Campos | `BankInputField`, `BankCodeField` e `BankAmountField` |
 | Controles | `BankToggle`, `BankSegmentedPicker`, `BankChipPicker`, `BankIconPicker`, `BankIconChipPicker`, `BankDayPicker`, `BankPickerButton`, `BankCheckButton`, `BankStepper` e `BankOptionRow` |
-| Listas | `BankListRow`, `BankBudgetRow`, `BankBadge`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
+| Listas | `BankListRow`, `BankBudgetRow`, `BankBadge`, `BankIconBadge`, `BankMonogramBadge`, `BankBrandBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
 | Telas | `BankBottomSheet`, `BankStepLayout`, `BankScreenHeader`, `BankIconNote`, `BankAdaptiveRow` e `BankCover` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
 
@@ -135,6 +135,18 @@ BankInputField("E-mail", text: $email, error: emailError)
 ```
 
 No `BankInputField`, o nome fica dentro do campo e sobe quando a pessoa digita. O VoiceOver lê o nome nos dois casos.
+
+Para um código curto, `BankCodeField` põe os traços e as maiúsculas enquanto a pessoa digita ou cola. O `code` chega sem os traços:
+
+```swift
+BankCodeField("Código", code: $code, length: 12, error: codeError) { pair() }
+```
+
+Para mostrar um código que a pessoa vai digitar em outro lugar, use o par dele, `BankCodeCard`. O VoiceOver lê um caractere de cada vez:
+
+```swift
+BankCodeCard("ABCD2345EFGH", note: "Vale por 9:58 e só uma vez")
+```
 
 Para dinheiro, `BankAmountField` recebe só números e os trata como centavos. O valor é `Decimal`:
 
@@ -253,13 +265,26 @@ BankListRow("Banco Azul", badge: .monogram("Az", .blue), value: "R$ 860,10", sho
 BankBudgetRow("Roupa", badge: .icon(.clothing), value: "R$ 90,00", fraction: 0.75, limit: "de R$ 120,00", status: "restam R$ 30,00")
 ```
 
-O selo da linha é um `BankBadge`: `.icon`, `.alert`, em vermelho, ou `.monogram`.
+O selo da linha é um `BankBadge`: `.icon`, `.alert`, em vermelho, `.monogram` ou `.brand`, com o logo de um banco.
 
 Para o que tem marca própria, como um banco, `BankMonogramBadge` põe as letras no círculo. A cor vem de quem usa, e as letras saem em preto ou em branco, o que for mais legível:
 
 ```swift
 BankMonogramBadge("Az", color: .blue)
 ```
+
+Os logos dos bancos vêm no pacote, sem depender da internet. `BankBrand(name:)` reconhece o nome que veio da conexão e devolve `nil` quando não há logo: use o monograma. `brandCard(_:)` põe o conteúdo sobre a cor do banco, com os textos em branco ou em preto, o que for legível:
+
+```swift
+let brand = BankBrand(name: "Nubank")
+VStack(alignment: .leading) {
+    BankListRow("Nubank", subtitle: "Atualizado hoje", badge: brand.map(BankBadge.brand) ?? .monogram("Nu", .blue))
+    BankListRow("Conta", subtitle: "Saldo da conta", badge: nil, value: "R$ 860,10")
+}
+.brandCard(brand)
+```
+
+Os logos são marcas registradas dos respectivos bancos e servem só para identificar cada um. Eles não fazem parte da licença deste pacote, que não tem ligação com nenhum banco.
 
 Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
 
