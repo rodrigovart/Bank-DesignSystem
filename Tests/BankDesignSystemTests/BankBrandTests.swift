@@ -13,16 +13,10 @@ final class BankBrandTests: XCTestCase {
         for (name, brand) in names { XCTAssertEqual(BankBrand(name: name), brand, name) }
     }
 
-    /// Um logo errado engana mais do que as iniciais.
+    /// Uma cor errada engana mais do que as iniciais.
     func testDoesNotGuess() {
         for name in ["", "Banco Horizonte", "Intermedium", "Mercado", "Banco do Nordeste", "Brasil"] {
             XCTAssertNil(BankBrand(name: name), name)
-        }
-    }
-
-    func testEveryBrandHasALogo() {
-        for brand in BankBrand.allCases {
-            XCTAssertNotNil(UIImage(named: brand.rawValue, in: .module, with: nil), brand.rawValue)
         }
     }
 
@@ -52,7 +46,7 @@ final class BankBrandTests: XCTestCase {
         }
     }
 
-    /// O verde do app some sobre o azul-escuro de um banco sem logo.
+    /// O verde do app some sobre o azul-escuro de um banco que o pacote não conhece.
     func testAnIconUsesTheColorOfTheCard() throws {
         for isAlert in [false, true] {
             let badge = BankIconBadge(.bank, isAlert: isAlert)
@@ -62,11 +56,13 @@ final class BankBrandTests: XCTestCase {
         }
     }
 
-    func testTheBadgeHasTheSameSizeAsTheOthers() throws {
-        for size in [DynamicTypeSize.large, .accessibility5] {
-            let logo = ImageRenderer(content: BankBrandBadge(.itau).environment(\.dynamicTypeSize, size)).uiImage
-            let icon = ImageRenderer(content: BankIconBadge(.tag).environment(\.dynamicTypeSize, size)).uiImage
-            XCTAssertEqual(try XCTUnwrap(logo).size, try XCTUnwrap(icon).size, "\(size)")
+    /// O círculo na cor do banco sumiria sobre o cartão da mesma cor.
+    func testTheInitialsStandOutOnTheCardOfTheBank() throws {
+        for brand in [BankBrand.nubank, .c6] {
+            let badge = BankMonogramBadge("Nu", color: brand.color)
+            let expected = BankMonogramBadge("Nu", color: brand.cardInk)
+            XCTAssertEqual(try png(badge, brand), try png(expected, brand), brand.rawValue)
+            XCTAssertNotEqual(try png(badge, brand), try png(Color.clear.frame(width: 1, height: 1), brand), brand.rawValue)
         }
     }
 

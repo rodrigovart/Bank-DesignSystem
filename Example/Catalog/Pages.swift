@@ -257,18 +257,13 @@ struct ListsPage: View {
         .surfaceCard()
         ForEach([BankBrand.nubank, .c6, nil], id: \.self) { brand in
             VStack(alignment: .leading, spacing: Spacing.small) {
-                BankListRow(brand?.rawValue.capitalized ?? "Outro banco", subtitle: "Atualizado hoje", badge: brand.map(BankBadge.brand) ?? .icon(.bank))
+                BankListRow(brand?.rawValue.capitalized ?? "Outro banco", subtitle: "Atualizado hoje", badge: brand.map { .monogram($0 == .c6 ? "C6" : "Nu", $0.color) } ?? .icon(.bank))
                 BankListRow("Cartão final 1234", subtitle: "Vence em 31 de janeiro", badge: nil, value: "R$ 850,65")
                 BankProgressBar("Limite usado", fraction: 0.4)
                 BankDetailRow(label: "Limite usado", value: "R$ 3.240,00")
             }
             .brandCard(brand)
         }
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 60))], spacing: Spacing.medium) {
-            ForEach(BankBrand.allCases, id: \.self) { BankBrandBadge($0) }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .surfaceCard()
         BankStatusTag("Bloqueado", icon: .locked)
             .frame(maxWidth: .infinity)
             .gradientCard()

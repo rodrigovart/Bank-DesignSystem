@@ -125,7 +125,7 @@ public extension View {
         }
         BankText("Em destaque", .title).gradientCard()
         BankText("Neutro", .title).gradientCard(.neutral)
-        BankListRow("Nubank", subtitle: "Atualizado hoje", badge: .brand(.nubank)).brandCard(.nubank)
+        BankListRow("Nubank", subtitle: "Atualizado hoje", badge: .monogram("Nu", BankBrand.nubank.color)).brandCard(.nubank)
     }
     .padding()
     .background(Color.appBackground)

@@ -37,7 +37,7 @@ Text("Saldo")
 | Gráficos | `BankBarChart`, `BankDonutChart`, `BankColumnChart` e `BankProgressBar` |
 | Campos | `BankInputField`, `BankCodeField` e `BankAmountField` |
 | Controles | `BankToggle`, `BankSegmentedPicker`, `BankChipPicker`, `BankIconPicker`, `BankIconChipPicker`, `BankDayPicker`, `BankPickerButton`, `BankCheckButton`, `BankStepper` e `BankOptionRow` |
-| Listas | `BankListRow`, `BankBudgetRow`, `BankBadge`, `BankIconBadge`, `BankMonogramBadge`, `BankBrandBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
+| Listas | `BankListRow`, `BankBudgetRow`, `BankBadge`, `BankIconBadge`, `BankMonogramBadge`, `BankDetailRow`, `BankSectionTitle`, `BankDivider`, `BankStatusTag` e `skeleton()` |
 | Telas | `BankBottomSheet`, `BankStepLayout`, `BankScreenHeader`, `BankIconNote`, `BankAdaptiveRow` e `BankCover` |
 | Componentes | `BankInlineError`, `BankErrorState`, `BankEmptyState`, `BankLoader`, `BankLoadingState`, `BankOutcomeMark` e o aviso `notice(_:)` |
 
@@ -265,7 +265,7 @@ BankListRow("Banco Azul", badge: .monogram("Az", .blue), value: "R$ 860,10", sho
 BankBudgetRow("Roupa", badge: .icon(.clothing), value: "R$ 90,00", fraction: 0.75, limit: "de R$ 120,00", status: "restam R$ 30,00")
 ```
 
-O selo da linha é um `BankBadge`: `.icon`, `.alert`, em vermelho, `.monogram` ou `.brand`, com o logo de um banco.
+O selo da linha é um `BankBadge`: `.icon`, `.alert`, em vermelho, ou `.monogram`.
 
 Para o que tem marca própria, como um banco, `BankMonogramBadge` põe as letras no círculo. A cor vem de quem usa, e as letras saem em preto ou em branco, o que for mais legível:
 
@@ -273,18 +273,18 @@ Para o que tem marca própria, como um banco, `BankMonogramBadge` põe as letras
 BankMonogramBadge("Az", color: .blue)
 ```
 
-Os logos dos bancos vêm no pacote, sem depender da internet. `BankBrand(name:)` reconhece o nome que veio da conexão e devolve `nil` quando não há logo: use o monograma. `brandCard(_:)` põe o conteúdo sobre a cor do banco, com os textos em branco ou em preto, o que for legível:
+`BankBrand(name:)` reconhece o banco pelo nome que veio da conexão e dá a cor dele, ou `nil` se o pacote não o conhece. `brandCard(_:)` põe o conteúdo sobre essa cor, com os textos em branco ou em preto, o que for legível. O círculo das letras acompanha:
 
 ```swift
 let brand = BankBrand(name: "Nubank")
 VStack(alignment: .leading) {
-    BankListRow("Nubank", subtitle: "Atualizado hoje", badge: brand.map(BankBadge.brand) ?? .monogram("Nu", .blue))
+    BankListRow("Nubank", subtitle: "Atualizado hoje", badge: .monogram("Nu", brand?.color ?? .blue))
     BankListRow("Conta", subtitle: "Saldo da conta", badge: nil, value: "R$ 860,10")
 }
 .brandCard(brand)
 ```
 
-Os logos são marcas registradas dos respectivos bancos e servem só para identificar cada um. Vieram em 30/12/2026 do catálogo público de conectores da Pluggy, em `https://cdn.pluggy.ai/assets/connector-icons/<número>.svg`, e foram só recortados e convertidos em PNG. Eles não fazem parte da licença deste pacote, que não tem ligação com nenhum banco.
+O pacote não traz logos: são marcas dos bancos, e copiá-los pede autorização.
 
 Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
 

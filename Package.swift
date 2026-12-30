@@ -16,8 +16,7 @@ let package = Package(
             name: "BankDesignSystem",
             dependencies: [
                 .product(name: "GoogleMaterialDesignIcons", package: "Google-Material-Design-Icons-Swift")
-            ],
-            resources: [.process("Resources")]
+            ]
         ),
         .testTarget(name: "BankDesignSystemTests", dependencies: ["BankDesignSystem"])
     ]
