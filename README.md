@@ -284,7 +284,7 @@ VStack(alignment: .leading) {
 .brandCard(brand)
 ```
 
-Só entra logo com origem e licença conhecidas. Estes vieram do Wikimedia Commons em 30/12/2026, todos marcados lá como domínio público por serem desenhos simples:
+Só entra logo com origem e licença conhecidas. Estes vieram do Wikimedia Commons em 30/12/2026, todos com o modelo de licença [`PD-textlogo`](https://commons.wikimedia.org/wiki/Template:PD-textlogo), de domínio público por serem só letras e formas simples:
 
 | Banco | Arquivo | Mudança |
 |---|---|---|
@@ -295,7 +295,7 @@ Só entra logo com origem e licença conhecidas. Estes vieram do Wikimedia Commo
 | Santander | [Banco santander logo](https://commons.wikimedia.org/wiki/File:Banco_santander_logo.svg) | Só o símbolo |
 | XP | [Logotipo da XP Investimentos](https://commons.wikimedia.org/wiki/File:Logotipo_da_XP_Investimentos.svg) | |
 
-Domínio público aqui trata do direito autoral. Os logos continuam sendo marcas dos bancos e servem só para identificar cada um: este pacote não tem ligação com nenhum deles.
+Domínio público aqui trata do direito autoral, e a regra do desenho simples pode mudar em outro país. Os logos continuam sendo marcas dos bancos e servem só para identificar cada um: este pacote não tem ligação com nenhum deles.
 
 Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
 
