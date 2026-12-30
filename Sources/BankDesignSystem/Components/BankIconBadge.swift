@@ -6,6 +6,7 @@ public struct BankIconBadge: View {
     let isAlert: Bool
     let size: BadgeSize
 
+    @Environment(\.cardInk) private var cardInk
     @ScaledMetric private var diameter: CGFloat
 
     /// - Parameter isAlert: em `danger`, para o que pede uma ação da pessoa, como reconectar um banco.
@@ -22,9 +23,9 @@ public struct BankIconBadge: View {
 
     public var body: some View {
         BankIconView(icon, size: size.diameter / 2, relativeTo: size.textStyle)
-            .foregroundStyle(isAlert ? Color.danger : .brandPrimary)
+            .foregroundStyle(cardInk ?? (isAlert ? .danger : .brandPrimary))
             .frame(width: diameter, height: diameter)
-            .background(isAlert ? Color.dangerTint : .brandTint, in: Circle())
+            .background(cardInk?.opacity(0.2) ?? (isAlert ? .dangerTint : .brandTint), in: Circle())
     }
 }
 

@@ -39,6 +39,11 @@ final class CodeInputTests: XCTestCase {
         XCTAssertEqual(insertion.caret, 2)
     }
 
+    func testAnImpossibleSizeDoesNotCrash() {
+        XCTAssertEqual(CodeInput(length: -1, groupSize: 0).edit("", in: 0..<0, with: "ab").code, "")
+        XCTAssertEqual(CodeInput(length: 2, groupSize: 0).format("AB"), "A-B")
+    }
+
     @MainActor func testVoiceOverSpellsTheCode() {
         XCTAssertEqual(BankCodeCard("AB2C-9", note: "").spokenCode, "A, B, 2, C, 9")
     }

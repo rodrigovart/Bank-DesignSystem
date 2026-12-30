@@ -5,6 +5,12 @@ struct CodeInput: Equatable {
     let length: Int
     let groupSize: Int
 
+    /// Um tamanho negativo ou um grupo de zero, vindos de uma conta do app, travariam ao digitar.
+    init(length: Int, groupSize: Int) {
+        self.length = max(length, 0)
+        self.groupSize = max(groupSize, 1)
+    }
+
     /// O código sem os traços, como a tela o recebe.
     func code(from text: String) -> String {
         String(Self.clean(text).prefix(length))

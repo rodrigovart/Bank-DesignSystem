@@ -24,7 +24,7 @@ public struct BankCodeField: View {
     ) {
         self.title = title
         _code = code
-        input = CodeInput(length: length, groupSize: max(groupSize, 1))
+        input = CodeInput(length: length, groupSize: groupSize)
         self.error = error
         self.onSubmit = onSubmit
     }

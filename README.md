@@ -284,7 +284,7 @@ VStack(alignment: .leading) {
 .brandCard(brand)
 ```
 
-Os logos são marcas registradas dos respectivos bancos e servem só para identificar cada um. Eles não fazem parte da licença deste pacote, que não tem ligação com nenhum banco.
+Os logos são marcas registradas dos respectivos bancos e servem só para identificar cada um. Vieram em 30/12/2026 do catálogo público de conectores da Pluggy, em `https://cdn.pluggy.ai/assets/connector-icons/<número>.svg`, e foram só recortados e convertidos em PNG. Eles não fazem parte da licença deste pacote, que não tem ligação com nenhum banco.
 
 Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
 

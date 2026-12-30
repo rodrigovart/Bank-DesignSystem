@@ -52,6 +52,16 @@ final class BankBrandTests: XCTestCase {
         }
     }
 
+    /// O verde do app some sobre o azul-escuro de um banco sem logo.
+    func testAnIconUsesTheColorOfTheCard() throws {
+        for isAlert in [false, true] {
+            let badge = BankIconBadge(.bank, isAlert: isAlert)
+            XCTAssertEqual(
+                try png(badge.themePalette(.green), .nubank), try png(badge.themePalette(.orange), .nubank), "\(isAlert)"
+            )
+        }
+    }
+
     func testTheBadgeHasTheSameSizeAsTheOthers() throws {
         for size in [DynamicTypeSize.large, .accessibility5] {
             let logo = ImageRenderer(content: BankBrandBadge(.itau).environment(\.dynamicTypeSize, size)).uiImage
