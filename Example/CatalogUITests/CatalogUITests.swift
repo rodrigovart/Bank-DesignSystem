@@ -144,14 +144,15 @@ final class CatalogUITests: UITestCase {
         field.typeText("abcd2345")
         XCTAssertEqual(field.value as? String, "ABCD-2345")
         capture("campo-de-codigo")
-        // Logo depois do traço: apagar leva a letra de antes, e o cursor fica no lugar dela.
-        field.typeText(String(repeating: XCUIKeyboardKey.leftArrow.rawValue, count: 4))
-        field.typeText(XCUIKeyboardKey.delete.rawValue)
-        XCTAssertEqual(field.value as? String, "ABC2-345")
-        field.typeText("x")
-        XCTAssertEqual(field.value as? String, "ABCX-2345")
-        field.typeText("efghjkmnpqr")
-        XCTAssertEqual(field.value as? String, "ABCX-EFGH-JKMN", "O que passa do tamanho é ignorado")
+        // O cursor vai para o começo com um toque: o simulador ignora as setas do teclado.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).tap()
+        field.typeText("wxyzk")
+        XCTAssertEqual(field.value as? String, "WXYZ-KABC-D234", "O que passa do tamanho é ignorado")
+        // Tira o K e, atravessando o traço, o Z: o traço não pode prender o cursor.
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2))
+        XCTAssertEqual(field.value as? String, "WXYA-BCD2-34")
+        field.typeText("p")
+        XCTAssertEqual(field.value as? String, "WXYP-ABCD-234")
     }
 
     func testBankCards() {
