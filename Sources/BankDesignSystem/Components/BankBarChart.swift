@@ -29,8 +29,7 @@ public struct BankBarChartItem: Identifiable, Equatable, Sendable {
 ///
 /// Com letras muito grandes ou com os valores ocultos, as barras dão lugar a linhas.
 public struct BankBarChart: View {
-    /// Fina o bastante para sobrar um respiro entre as linhas de 44 pt.
-    private static let barHeight: CGFloat = 16
+    private static let barHeight: CGFloat = 12
 
     let items: [BankBarChartItem]
     let showsBars: Bool
@@ -61,22 +60,21 @@ public struct BankBarChart: View {
         let end = Self.upperBound(of: items)
         return VStack(spacing: 0) {
             ForEach(items) { item in
-                HStack(spacing: Spacing.small) {
-                    // Cada linha reserva a largura do maior nome, e as barras começam todas no mesmo ponto.
-                    ZStack(alignment: .leading) {
-                        ForEach(items) { BankText($0.name, .detail).hidden() }
-                        BankText(item.name, .detail)
+                // O nome e o valor ficam em cima, e a barra embaixo: lado a lado, um nome comprido
+                // empurraria o valor para fora.
+                VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
+                        BankText(item.name, .detail).frame(maxWidth: .infinity, alignment: .leading)
+                        BankText(item.value, .note).lineLimit(1).layoutPriority(1)
                     }
                     GeometryReader { area in
-                        HStack(spacing: Spacing.xSmall) {
-                            RoundedRectangle(cornerRadius: Spacing.xSmall, style: .continuous)
-                                .fill(Color.brandPrimary)
-                                .frame(width: area.size.width * Self.fraction(item.amount, of: end), height: Self.barHeight)
-                            BankText(item.value, .note).fixedSize()
-                        }
-                        .frame(maxHeight: .infinity)
+                        RoundedRectangle(cornerRadius: Spacing.xSmall, style: .continuous)
+                            .fill(Color.brandPrimary)
+                            .frame(width: area.size.width * Self.fraction(item.amount, of: end))
                     }
+                    .frame(height: Self.barHeight)
                 }
+                .padding(.vertical, Spacing.xSmall)
                 .frame(minHeight: rowHeight)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentShape(.accessibility, Rectangle())
@@ -86,10 +84,10 @@ public struct BankBarChart: View {
         }
     }
 
-    /// Folga à direita para o texto da maior barra caber no gráfico. Sem valor nenhum, a escala ainda precisa de um fim.
+    /// A maior barra ocupa a largura toda. Sem valor nenhum, a escala ainda precisa de um fim.
     static func upperBound(of items: [BankBarChartItem]) -> Decimal {
         let largest = items.map(\.amount).max() ?? 0
-        return largest > 0 ? largest * Decimal(1.5) : 1
+        return largest > 0 ? largest : 1
     }
 
     static func fraction(_ amount: Decimal, of end: Decimal) -> Double {

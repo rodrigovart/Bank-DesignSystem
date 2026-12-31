@@ -151,6 +151,7 @@ struct CardsPage: View {
 struct FieldsPage: View {
     @State private var name = ""
     @State private var email = "ana@"
+    @State private var code = ""
     @FocusState private var isNameFocused: Bool
 
     var body: some View {
@@ -164,6 +165,7 @@ struct FieldsPage: View {
             .keyboardType(.emailAddress)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
+        BankCodeField("Código", code: $code, length: 12)
     }
 }
 
@@ -253,6 +255,20 @@ struct ListsPage: View {
             VStack(spacing: Spacing.medium) { badges }
         }
         .surfaceCard()
+        ForEach([BankBrand.nubank, .c6, .bradesco, nil], id: \.self) { brand in
+            VStack(alignment: .leading, spacing: Spacing.small) {
+                BankListRow(brand?.rawValue.capitalized ?? "Outro banco", subtitle: "Atualizado hoje", badge: brand.map { .brand($0, initials: "Br") } ?? .icon(.bank))
+                BankListRow("Cartão final 1234", subtitle: "Vence em 31 de janeiro", badge: nil, value: "R$ 850,65")
+                BankProgressBar("Limite usado", fraction: 0.4)
+                BankDetailRow(label: "Limite usado", value: "R$ 3.240,00")
+            }
+            .brandCard(brand)
+        }
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 60))], spacing: Spacing.medium) {
+            ForEach(BankBrand.allCases, id: \.self) { BankBrandBadge($0, initials: String($0.rawValue.prefix(2)).capitalized) }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .surfaceCard()
         BankStatusTag("Bloqueado", icon: .locked)
             .frame(maxWidth: .infinity)
             .gradientCard()
@@ -278,6 +294,7 @@ struct ContentPage: View {
         BankSectionTitle("Título de seção")
         BankDivider()
         BankScreenHeader("Banco conectado", message: "Os lançamentos dos últimos meses estão chegando.", badge: .icon(.check))
+        BankCodeCard("ABCD2345EFGH", note: "Vale por 9:58 e só uma vez")
         BankIconNote("O app só lê os seus dados. Neste modo, não dá para fazer Pix.", icon: .locked)
         BankEmptyState("Nada por aqui", message: "O que você criar vai aparecer nesta tela.")
     }

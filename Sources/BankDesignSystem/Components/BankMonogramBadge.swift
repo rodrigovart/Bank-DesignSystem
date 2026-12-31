@@ -4,11 +4,13 @@ import SwiftUI
 /// É do tamanho do `BankIconBadge` e, como ele, é decorativo: o nome fica no texto ao lado.
 ///
 /// As letras saem em preto ou em branco, o que der mais contraste com a cor recebida.
+/// Sobre um cartão colorido, o círculo usa a cor do texto dele: a do banco sumiria no fundo.
 public struct BankMonogramBadge: View {
     let letters: String
     let color: Color
 
     @Environment(\.self) private var environment
+    @Environment(\.cardInk) private var cardInk
     @ScaledMetric private var diameter: CGFloat
 
     public init(_ letters: String, color: Color) {
@@ -22,15 +24,16 @@ public struct BankMonogramBadge: View {
     }
 
     public var body: some View {
+        let fill = cardInk ?? color
         Text(letters)
             // Proporcional ao círculo, que já acompanha o tamanho da letra do sistema.
             .font(.system(size: diameter * 0.35, weight: .semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .foregroundStyle(Self.ink(on: color.resolve(in: environment)))
+            .foregroundStyle(Self.ink(on: fill.resolve(in: environment)))
             .padding(.horizontal, Spacing.xSmall)
             .frame(width: diameter, height: diameter)
-            .background(color, in: Circle())
+            .background(fill, in: Circle())
             .accessibilityHidden(true)
     }
 

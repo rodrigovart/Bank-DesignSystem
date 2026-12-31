@@ -15,7 +15,7 @@ public struct BankText: View {
 
     /// - Parameters:
     ///   - color: sem ela, `detail` e `caption` são `textSecondary`, e os outros papéis usam a cor
-    ///     de quem está em volta. Em um `gradientCard`, todos são brancos.
+    ///     de quem está em volta. Em um card colorido, todos usam a cor do texto dele.
     ///   - spokenText: o que o VoiceOver lê, quando não é o mesmo da tela, como "Saída de R$ 80,00" para "− R$ 80,00".
     public init(_ text: String, _ role: TextRole = .body, color: Color? = nil, spokenText: String? = nil) {
         self.text = text

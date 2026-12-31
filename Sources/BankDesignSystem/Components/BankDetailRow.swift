@@ -9,7 +9,7 @@ public struct BankDetailRow: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    @Environment(\.isOnGradient) private var isOnGradient
+    @Environment(\.cardInk) private var cardInk
 
     /// - Parameter isTotal: destaca o nome e o valor, como na soma do fim de um card.
     public init(label: String, value: String, valueColor: Color? = nil, isTotal: Bool = false) {
@@ -27,7 +27,7 @@ public struct BankDetailRow: View {
 
         layout {
             BankText(label, isTotal ? .value : .detail)
-            BankText(value, isTotal ? .value : .detail, color: valueColor ?? (isOnGradient ? .white : .primary))
+            BankText(value, isTotal ? .value : .detail, color: valueColor ?? cardInk ?? .primary)
                 .multilineTextAlignment(isStacked ? .leading : .trailing)
                 .frame(maxWidth: .infinity, alignment: isStacked ? .leading : .trailing)
         }

@@ -45,16 +45,19 @@ public struct BankCard<Content: View>: View {
     }
 }
 
-private struct OnGradientKey: EnvironmentKey {
-    static let defaultValue = false
+private struct CardInkKey: EnvironmentKey {
+    static let defaultValue: Color? = nil
 }
 
 extension EnvironmentValues {
-    /// Dentro de um `gradientCard`, onde o cinza e a cor da marca não se leem.
-    var isOnGradient: Bool {
-        get { self[OnGradientKey.self] }
-        set { self[OnGradientKey.self] = newValue }
+    /// A cor de tudo o que fica em um `gradientCard` ou em um `brandCard`, onde o cinza e a cor da marca não se leem.
+    /// `nil` fora deles.
+    var cardInk: Color? {
+        get { self[CardInkKey.self] }
+        set { self[CardInkKey.self] = newValue }
     }
+
+    var isOnGradient: Bool { cardInk != nil }
 }
 
 /// Ação de um card: ao lado do título de um `BankCard`, como "Ver todas", ou a resposta de um `BankQuestionCard`.
@@ -82,7 +85,9 @@ public enum CardGradient: CaseIterable, Sendable {
         }
     }
 
-    fileprivate var fill: LinearGradient {
+    fileprivate var fill: LinearGradient { Self.fill(colors) }
+
+    fileprivate static func fill(_ colors: [Color]) -> LinearGradient {
         LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
@@ -90,11 +95,26 @@ public enum CardGradient: CaseIterable, Sendable {
 public extension View {
     /// Card em destaque, com tudo em branco: textos, barra de progresso e divisória.
     func gradientCard(_ gradient: CardGradient = .brand) -> some View {
-        environment(\.isOnGradient, true)
-            .foregroundStyle(.white)
+        coloredCard(gradient.fill, ink: .white)
+    }
+
+    /// Card com a cor de um banco, com tudo em branco ou em preto: o que for legível sobre ela.
+    /// Sem marca conhecida, o fundo é o `neutral`.
+    @ViewBuilder
+    func brandCard(_ brand: BankBrand?) -> some View {
+        if let brand {
+            coloredCard(CardGradient.fill(brand.cardColors), ink: brand.cardInk)
+        } else {
+            gradientCard(.neutral)
+        }
+    }
+
+    private func coloredCard(_ fill: LinearGradient, ink: Color) -> some View {
+        environment(\.cardInk, ink)
+            .foregroundStyle(ink)
             .padding(Spacing.medium)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(gradient.fill, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .background(fill, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }
 }
 
@@ -105,6 +125,7 @@ public extension View {
         }
         BankText("Em destaque", .title).gradientCard()
         BankText("Neutro", .title).gradientCard(.neutral)
+        BankListRow("Nubank", subtitle: "Atualizado hoje", badge: .brand(.nubank, initials: "Nu")).brandCard(.nubank)
     }
     .padding()
     .background(Color.appBackground)
