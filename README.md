@@ -273,18 +273,29 @@ Para o que tem marca própria, como um banco, `BankMonogramBadge` põe as letras
 BankMonogramBadge("Az", color: .blue)
 ```
 
-Os logos dos bancos vêm no pacote, sem depender da internet. `BankBrand(name:)` reconhece o nome que veio da conexão e devolve `nil` quando não há logo: use o monograma. `brandCard(_:)` põe o conteúdo sobre a cor do banco, com os textos em branco ou em preto, o que for legível:
+`BankBrand(name:)` reconhece o banco pelo nome que veio da conexão, ou devolve `nil`. O selo `.brand` mostra o logo quando o pacote tem um e, sem ele, as iniciais na cor do banco. `brandCard(_:)` põe o conteúdo sobre essa cor, com os textos em branco ou em preto, o que for legível:
 
 ```swift
 let brand = BankBrand(name: "Nubank")
 VStack(alignment: .leading) {
-    BankListRow("Nubank", subtitle: "Atualizado hoje", badge: brand.map(BankBadge.brand) ?? .monogram("Nu", .blue))
+    BankListRow("Nubank", subtitle: "Atualizado hoje", badge: brand.map { .brand($0, initials: "Nu") } ?? .monogram("Nu", .blue))
     BankListRow("Conta", subtitle: "Saldo da conta", badge: nil, value: "R$ 860,10")
 }
 .brandCard(brand)
 ```
 
-Os logos são marcas registradas dos respectivos bancos e servem só para identificar cada um. Vieram em 30/12/2026 do catálogo público de conectores da Pluggy, em `https://cdn.pluggy.ai/assets/connector-icons/<número>.svg`, e foram só recortados e convertidos em PNG. Eles não fazem parte da licença deste pacote, que não tem ligação com nenhum banco.
+Só entra logo com origem e licença conhecidas. Estes vieram do Wikimedia Commons em 30/12/2026, todos com o modelo de licença [`PD-textlogo`](https://commons.wikimedia.org/wiki/Template:PD-textlogo), de domínio público por serem só letras e formas simples:
+
+| Banco | Arquivo | Mudança |
+|---|---|---|
+| Itaú | [Itaú Unibanco logo 2023](https://commons.wikimedia.org/wiki/File:Ita%C3%BA_Unibanco_logo_2023.svg) | |
+| Nubank | [Nubank logo 2021](https://commons.wikimedia.org/wiki/File:Nubank_logo_2021.svg) | |
+| C6 | [Logo C6 Bank](https://commons.wikimedia.org/wiki/File:Logo_C6_Bank.svg) | Só o "C6" |
+| Inter | [Logo do banco Inter (2023)](https://commons.wikimedia.org/wiki/File:Logo_do_banco_Inter_%282023%29.svg) | Só o nome |
+| Santander | [Banco santander logo](https://commons.wikimedia.org/wiki/File:Banco_santander_logo.svg) | Só o símbolo |
+| XP | [Logotipo da XP Investimentos](https://commons.wikimedia.org/wiki/File:Logotipo_da_XP_Investimentos.svg) | |
+
+Domínio público aqui trata do direito autoral, e a regra do desenho simples pode mudar em outro país. Os logos continuam sendo marcas dos bancos e servem só para identificar cada um: este pacote não tem ligação com nenhum deles.
 
 Enquanto os dados não chegam, monte a tela com dados de mentira e aplique `skeleton()`. O VoiceOver diz só "Carregando".
 
