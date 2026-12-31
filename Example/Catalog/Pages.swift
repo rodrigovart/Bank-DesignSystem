@@ -255,9 +255,9 @@ struct ListsPage: View {
             VStack(spacing: Spacing.medium) { badges }
         }
         .surfaceCard()
-        ForEach([BankBrand.nubank, .c6, nil], id: \.self) { brand in
+        ForEach([BankBrand.nubank, .c6, .bradesco, nil], id: \.self) { brand in
             VStack(alignment: .leading, spacing: Spacing.small) {
-                BankListRow(brand?.rawValue.capitalized ?? "Outro banco", subtitle: "Atualizado hoje", badge: brand.map(BankBadge.brand) ?? .icon(.bank))
+                BankListRow(brand?.rawValue.capitalized ?? "Outro banco", subtitle: "Atualizado hoje", badge: brand.map { .brand($0, initials: "Br") } ?? .icon(.bank))
                 BankListRow("Cartão final 1234", subtitle: "Vence em 31 de janeiro", badge: nil, value: "R$ 850,65")
                 BankProgressBar("Limite usado", fraction: 0.4)
                 BankDetailRow(label: "Limite usado", value: "R$ 3.240,00")
@@ -265,7 +265,7 @@ struct ListsPage: View {
             .brandCard(brand)
         }
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 60))], spacing: Spacing.medium) {
-            ForEach(BankBrand.allCases, id: \.self) { BankBrandBadge($0) }
+            ForEach(BankBrand.allCases, id: \.self) { BankBrandBadge($0, initials: String($0.rawValue.prefix(2)).capitalized) }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .surfaceCard()
